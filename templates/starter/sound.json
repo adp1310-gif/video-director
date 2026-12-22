@@ -1,0 +1,12 @@
+{
+ "seconds": 10.0,
+ "loudness": -14,
+ "music": {"file": "sound/music.mp3", "from": 0.0, "gain": -6, "duck": 9, "fade_out": 0.5},
+ "voice": [],
+ "effects": [
+  {"at": 0.30, "find": "soft thud", "gain": -14, "why": "the character lands"},
+  {"at": 1.42, "find": "soft thud", "gain": -18, "rate": 1.25, "why": "the hop"},
+  {"at": 2.95, "find": "low slow whoosh", "gain": -16, "rate": 0.8, "why": "through the eye"},
+  {"at": 7.30, "find": "soft thud", "gain": -12, "rate": 0.85, "why": "it lands at the end"}
+ ]
+}

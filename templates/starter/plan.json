@@ -1,0 +1,24 @@
+{
+ "title": "Starter film",
+ "idea": "A small character says hello and lets us in to see what it sees.",
+ "for": "replace: who should care",
+ "where": "replace: X, Instagram, a website",
+ "reference": "",
+ "keep": "",
+ "size": [1920, 1080],
+ "fps": 60,
+ "seconds": 10.0,
+ "voice": "none",
+ "music": "replace: song, tempo, licence",
+ "effects": "a few recorded sounds, quiet, under the music",
+ "colours": "cream #FFF4E3, ink #1B1B1F, orange #FF5C39",
+ "fonts": "system bold",
+ "shots": [
+  {"n": 1, "from": 0.0, "to": 2.35, "show": [0.5, 1.9], "name": "Hello", "hook": "a character lands in the first quarter second and looks straight at us", "see": "The character drops in, hops left, looks right and throws out the word.", "text": "Hello!", "sound": "soft landing, small hop, pop on the word", "join": "we fly through its eye"},
+  {"n": 2, "from": 2.35, "to": 5.0, "show": [2.95, 4.4], "name": "Through the eye", "see": "The eye turns into a window and the first clip fills the screen.", "text": "Say one thing here.", "sound": "slow low whoosh", "join": "the camera slides right, one move"},
+  {"n": 3, "from": 5.0, "to": 6.85, "show": [5.38, 6.4], "name": "Second clip", "see": "The camera arrives on the second clip while the line stays.", "text": "", "sound": "soft swish", "join": "the character jumps in from below and its colour spreads"},
+  {"n": 4, "from": 6.85, "to": 10.0, "show": [7.45, 9.2], "name": "The name", "see": "It lands, the cream colour runs out from its feet, the name rises under it. It blinks.", "text": "Your name", "sound": "landing with the music, one low note", "join": ""}
+ ],
+ "need": ["two clips", "logo or name", "song"],
+ "approved": ""
+}

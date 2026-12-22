@@ -1,0 +1,148 @@
+{
+ "title": "Picture inside picture",
+ "idea": "Every moment is inside a bigger one, and together they make the name.",
+ "for": "replace",
+ "where": "replace",
+ "reference": "",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 60,
+ "seconds": 14.0,
+ "voice": "none",
+ "music": "replace: song, tempo, licence",
+ "effects": "only in the ending, quiet",
+ "shots": [
+  {
+   "n": 1,
+   "from": 0.0,
+   "to": 0.56,
+   "show": [
+    0
+   ],
+   "name": "Picture 1",
+   "see": "The strongest moment, a face close up. It plays full screen for a moment.",
+   "sound": "music",
+   "join": "the pull-back never stops",
+   "hook": "starts close on a face, and the first pull-back begins before one second"
+  },
+  {
+   "n": 2,
+   "from": 0.56,
+   "to": 1.84,
+   "show": [
+    1.5
+   ],
+   "name": "Picture 2",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 3,
+   "from": 1.84,
+   "to": 2.83,
+   "show": [
+    2.5
+   ],
+   "name": "Picture 3",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 4,
+   "from": 2.83,
+   "to": 3.86,
+   "show": [
+    3.5
+   ],
+   "name": "Picture 4",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 5,
+   "from": 3.86,
+   "to": 4.82,
+   "show": [
+    4.5
+   ],
+   "name": "Picture 5",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 6,
+   "from": 4.82,
+   "to": 5.84,
+   "show": [
+    5.5
+   ],
+   "name": "Picture 6",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 7,
+   "from": 5.84,
+   "to": 6.82,
+   "show": [
+    6.5
+   ],
+   "name": "Picture 7",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 8,
+   "from": 6.82,
+   "to": 8.0,
+   "show": [
+    7.5
+   ],
+   "name": "Picture 8",
+   "see": "We pull back and it was on a screen inside this one.",
+   "sound": "music",
+   "join": "the pull-back never stops"
+  },
+  {
+   "n": 9,
+   "from": 8.0,
+   "to": 9.5,
+   "show": [
+    8.82
+   ],
+   "name": "The wall",
+   "see": "The last picture shrinks into one tile among hundreds.",
+   "sound": "slow whoosh, then the music's beat stops",
+   "join": "tiles outside the letters turn away"
+  },
+  {
+   "n": 10,
+   "from": 9.5,
+   "to": 14.0,
+   "show": [
+    10.0,
+    11.9,
+    13.6
+   ],
+   "name": "The name",
+   "see": "What is left spells the name, still playing the clips. The letters turn white from left to right.",
+   "text": "YOUR NAME",
+   "sound": "small clicks as tiles turn, one low hit on the white",
+   "join": ""
+  }
+ ],
+ "need": [
+  "8 clips or photos with a screen, window or poster in them",
+  "logo or name",
+  "song"
+ ],
+ "approved": ""
+}

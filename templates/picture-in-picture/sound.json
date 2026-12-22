@@ -1,0 +1,27 @@
+{
+ "seconds": 13.5,
+ "loudness": -14,
+ "music": {
+  "file": "sound/music.mp3",
+  "from": 0.0,
+  "gain": -6,
+  "duck": 0,
+  "fade_out": 0.5
+ },
+ "voice": [],
+ "effects": [
+  {
+   "at": 8.2,
+   "find": "low slow whoosh",
+   "gain": -16,
+   "rate": 0.8,
+   "why": "back to the wall"
+  },
+  {
+   "at": 11.0,
+   "find": "soft low hit",
+   "gain": -13,
+   "why": "the letters turn white"
+  }
+ ]
+}
