@@ -48,13 +48,13 @@ Then draw the speed graph of every layer in its best moments (`scripts/motion.py
 first, how long it takes and on which curve. Those numbers go into the plan.
 
 Come back with a short answer, not the whole report: the idea in a sentence, the three to five things that make it work
-with their times, and the look in a few words. Then ask the question everything else hangs on:
+with their times, and the look in a few words. Name the font they use, and ask whether to use the same one (say if it's paid), a free look-alike, or their own. Never choose it silently. Then ask the question everything else hangs on:
 
 > Do you want yours to follow this one closely, moment by moment, with your own content in it? Or do you like the style and
 > have your own story to tell in it?
 
 - **Follow it closely:** their film gets the same beats, moves, timing and kind of ending (the templates' endings are only
-  defaults), filled with their material. Their brand, footage, characters, words and song don't come along unless the person has the rights; say so in one line.
+  defaults), filled with their material. **Read `references/close-copy.md` first**: it's how a real one was made, after a first try that copied only the order of the shots and was rejected. Their brand, footage, characters, words and song don't come along unless the person has the rights; say so in one line.
 - **Own story:** the craft carries over (type, colour logic, motion, rhythm, sound), and the story is new. Step 3.
 
 Either way the look has to be true to the reference: same kind of picture, same edges and shadows, same type, same way of
@@ -158,6 +158,8 @@ uv run <skill>/scripts/motion.py film    my-film --out my-film/compare          
 It names what differs, layer by layer, with the curve and length to use, and everything that isn't smooth: stutter, shaking, a stop halfway, a kink. Fix from the top, not smooth
 first, draw a new draft, run the same line again. Go on until nothing is left that matters, or until a round no longer helps. Usually that's two or three rounds. A difference the person chose isn't a
 mistake; leave it. Then say plainly how many rounds it took, what was fixed and what still differs. `references/breakdown.md` ("Compare and repair") has the details.
+
+Following a reference closely? Also run `scripts/match.py sheet` and `check` over the whole film. Nothing goes to the person before every scene has been next to the original.
 
 Then do the four passes in `references/editing.md` on the draft: both sides of every cut (`scripts/cuts.py`), no sound, no picture, take it away.
 

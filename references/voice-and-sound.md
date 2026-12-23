@@ -37,6 +37,9 @@ uv run <skill>/scripts/sound.py voice my-film --engine local --voice af_heart   
 - `sound.py beats song.mp3` gives tempo, first beat, where it gets louder, and the beats where the drums drop out or come in. Start the film on a beat, and put the big moment where the song
   has its big moment. Cut the song on a bar, not wherever the film ends.
 
+- **They want the reference's own music and effects:** say the licence line above once. If it's still yes, `close-copy.md` ("The sound") has how to
+  take only the voice out of the spoken part and keep the rest untouched and in step.
+
 ## Effects
 
 Real recordings, because people recognise fake ones at once.

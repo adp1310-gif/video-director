@@ -433,6 +433,9 @@ def study(F, m, t0, named=()):
         k0 = int(np.clip(round((at - t0) * m["fps"]), 0, len(F) - 1)); g = element(P, Z, [v * s for v, s in zip(box, (w, h, w, h))], k0, w, h)
         if g is None: print(f"  '{name}': nothing to hold on to in that box at {at} s. Pick a moment when it's sharp, or a bigger box"); continue
         g["name"] = name; L.append(g)
+    for g in L:                                                              # details that were never seen together with their layer have no place on it
+        ok = np.isfinite(g["can"]); g["ids"], g["can"] = g["ids"][ok], g["can"][ok]
+    L = [g for g in L if len(g["ids"]) >= 4]
     for g in L:
         if not g.get("camera"): reach(G, g, w, h)
     for g in stitch(G, L, w, h):
@@ -539,7 +542,9 @@ def layers(a):
 
 def piece(job):
     "one shot, in a process of its own"
-    path, m, a, b, out, draw = job; cv2.setNumThreads(2); F, t0 = read(path, m, a, b); L, known = study(F, m, t0); fn = ""
+    path, m, a, b, out, draw = job; cv2.setNumThreads(2); F, t0 = read(path, m, a, b); fn = ""
+    try: L, known = study(F, m, t0)
+    except (ValueError, IndexError, np.linalg.LinAlgError) as e: print(f"  {t0:.2f} s: this shot couldn't be followed ({e}); the others go on", file=sys.stderr, flush=True); L, known = [], 0.0
     if draw and any(r["moves"] for r in L): fn = os.path.join(out, f"layers_{t0:06.2f}.jpg"); chart(F, m, t0, L, fn, f"{t0:.2f} to {t0 + (len(F) - 1) / m['fps']:.2f} s   {known:.0%} of the detail followed")
     return dict(start=round(t0, 3), end=round(t0 + len(F) / m["fps"], 3), explained=round(known, 2), sheet=os.path.basename(fn), layers=[clean(r) for r in L])
 

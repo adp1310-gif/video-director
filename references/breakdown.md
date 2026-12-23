@@ -99,6 +99,9 @@ doesn't see type, shadows, edges, texture or the idea, and it doesn't listen. Lo
 
 ## Making ours look like it
 
+`scripts/match.py` shows every frame of theirs above ours at the same moments, plays both side by side, and finds pops and scenes with the wrong
+rhythm. `close-copy.md` has the whole way of working.
+
 What people notice when a copy is off, in this order: motion curves, type (weight, spacing, size), shadows and edges, texture,
 colour, how much is on screen. `director.py compare my-film reference.mp4 --pairs 1.2=1.0,16.5=9.2` puts theirs above
 yours. Fix the first difference you see. Repeat until you have to look for one. For drawn or generated pictures, attach real frames from the reference as style
