@@ -15,6 +15,8 @@ GRAPHS = {"camera": (cam.at, 0, 6), "title": (lambda t: CURVES["snap"](seg(t, 1.
 uv run <skill>/scripts/director.py graph my-film        # value on top, speed below, and a warning where the speed jumps
 ```
 
+For someone else's film, or a finished file of ours, `motion.py layers` draws the same graphs from the picture itself (`breakdown.md`).
+
 - **A hill** is right. Its top is where the eye is pulled, so put the beat, the cut or the reveal there.
 - **A cliff** at the start is fine for something that comes in from outside the frame or out of a mask. Anywhere else it's a jerk.
 - **A valley to zero** in the middle means the move stops and starts again. Make it one move: `Flow([(0, 1), (1.2, 1.4), (3, 6)])` runs one value

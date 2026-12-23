@@ -43,6 +43,10 @@ Make the project folder first if there isn't one, so the study lives in it. If t
 take it apart before talking about ideas. Follow `references/breakdown.md`: it measures the cuts, colours, rhythm, moves and
 sound, then has you look at every important moment frame by frame.
 
+**Always get the file.** `scripts/fetch.py` downloads a link by itself. Never judge a video from a web player: you see a few stills of it and none of the movement.
+Then draw the speed graph of every layer in its best moments (`scripts/motion.py layers`): camera, title, cards, each on its own line, so you know which one starts
+first, how long it takes and on which curve. Those numbers go into the plan.
+
 Come back with a short answer, not the whole report: the idea in a sentence, the three to five things that make it work
 with their times, and the look in a few words. Then ask the question everything else hangs on:
 
@@ -81,8 +85,11 @@ Read `references/voice-and-sound.md`. Decide together: voice, words on screen, o
 Choose what draws the film. `references/engines.md` has the details: **the kit** (`film.py`) for real footage, tracking, characters and
 picture inside picture; **HyperFrames** (`index.html`) for words, app screens, charts, websites and real 3D. They can be combined.
 
-Decide for each shot whether it is loud or quiet, and how it becomes the next one (`references/motion.md`). Go crazy where the moment needs
-it, stay minimal where it doesn't.
+Read `references/editing.md`: the choices good editors make, and when not to make them. Then decide for each shot whether it is loud or quiet, and how
+it becomes the next one (`references/motion.md`). Go crazy where the moment needs it, stay minimal where it doesn't.
+
+**Sound comes before pictures.** Put a rough voice (the free one, or them reading it into a phone) and the music down first, with the pauses and the silences, and draw
+the boards on top of that. Name the one moment people will remember, and mark it in the plan as `"hero"`.
 
 Write the plan. `references/plan.md` has the format and what a good plan looks like. (`new` on the same folder can still swap an
 untouched template for another one, or change its shape.)
@@ -122,8 +129,13 @@ Read `references/kit.md` (the tools), `references/engines.md` for a HyperFrames 
 effects: picture inside picture, match cuts, old TV and whips, characters in real footage, flying through a shape, a wall that becomes a logo. If shots
 need AI-made pictures or video, read `references/ai-shots.md` first, because that is where credits get wasted.
 
-Work in this order, so problems show up while they're cheap: all clips placed → timing on the music → camera → characters
-and type → joins → layers and polish → sound. Keep to the plan. If something in it doesn't work, say so and offer a fix; don't quietly
+Work in this order, so problems show up while they're cheap: rough sound → every shot placed on it, rough → **the hero moment finished completely** → everything
+else up to that level (camera, characters, type) → joins → layers and polish → final sound.
+
+**With a reference, don't guess the motion.** Use the curve, length and offset `motion.py` measured for each layer.
+
+Finish the hero moment first because a film that works on paper can still look cheap, and this shows it after one shot instead of thirty. Compare it with the reference
+at full size, and show it to the person: "this is the level the whole film will have". If it isn't there yet, fix the look now. Keep to the plan. If something in it doesn't work, say so and offer a fix; don't quietly
 swap in another idea.
 
 Look as you go: `graph` shows whether the moves are smooth, `strip` shows every frame of a moment and `render --draft` gives a quick small film to judge the timing.
@@ -134,6 +146,20 @@ Look as you go: `graph` shows whether the moves are smooth, `strip` shows every 
 uv run <skill>/scripts/director.py render my-film
 uv run <skill>/scripts/director.py check  my-film
 ```
+
+**First, compare the draft with the original and repair it, before the person sees anything:**
+
+```bash
+uv run <skill>/scripts/director.py render my-film --draft
+uv run <skill>/scripts/motion.py compare my-film/reference my-film --out my-film/compare     # which part belongs to which comes from "ref" in plan.json
+uv run <skill>/scripts/motion.py film    my-film --out my-film/compare                       # no reference? then this: is everything smooth?
+```
+
+It names what differs, layer by layer, with the curve and length to use, and everything that isn't smooth: stutter, shaking, a stop halfway, a kink. Fix from the top, not smooth
+first, draw a new draft, run the same line again. Go on until nothing is left that matters, or until a round no longer helps. Usually that's two or three rounds. A difference the person chose isn't a
+mistake; leave it. Then say plainly how many rounds it took, what was fixed and what still differs. `references/breakdown.md` ("Compare and repair") has the details.
+
+Then do the four passes in `references/editing.md` on the draft: both sides of every cut (`scripts/cuts.py`), no sound, no picture, take it away.
 
 Then open the sheets yourself and go through the checklist at the end of `references/craft.md`. The measurements catch jumps,
 frozen or empty frames, length and loudness. They can't tell that a red hat in one clip landed on somebody's head in the next.

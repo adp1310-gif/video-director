@@ -32,6 +32,8 @@ try:
     from PIL import Image, ImageDraw, ImageFont
 except ImportError:
     sys.exit("numpy and Pillow are missing. Run this with `uv run`, or: python3 -m pip install --user numpy pillow")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch import download, need_ffmpeg
 
 SHEET_W = 1600          # wider sheets get shrunk when an agent views them, and the labels become unreadable
 WORK_W = 192            # analysis width: enough for cuts, motion and colour, small enough to keep in memory
@@ -71,29 +73,10 @@ def fetch(src, out, browser):
         return src, None
     folder = os.path.join(out, "source")
     os.makedirs(folder, exist_ok=True)
-    have = [p for p in glob.glob(os.path.join(folder, "ref.*")) if not p.endswith((".json", ".part"))]
-    if have:
-        return have[0], src
-    tools = []
-    if shutil.which("uvx"):                     # newest build first: sites break old ones constantly
-        tools.append(["uvx", "--quiet", "yt-dlp@latest"])
-    if shutil.which("yt-dlp"):
-        tools.append(["yt-dlp"])
-    if not tools:
-        sys.exit("Can't download links: install yt-dlp or uv, or pass a video file instead.")
-    err = ""
-    for tool in tools:
-        cmd = tool + ["--no-playlist", "--no-warnings", "-f", "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b",
-                      "--merge-output-format", "mp4", "--write-info-json", "-o", os.path.join(folder, "ref.%(ext)s")]
-        if browser:
-            cmd += ["--cookies-from-browser", browser]
-        r = run(cmd + [src])
-        have = [p for p in glob.glob(os.path.join(folder, "ref.*")) if not p.endswith((".json", ".part"))]
-        if have:
-            return have[0], src
-        lines = [x for x in (r.stderr or r.stdout).splitlines() if "ERROR" in x]
-        err = lines[-1] if lines else "unknown error"
-    sys.exit(f"DOWNLOAD FAILED: {err[:300]}\nAsk the person for the video file. (Instagram usually needs a login.)")
+    path, why = download(src, folder, browser)
+    if not path:
+        sys.exit(f"DOWNLOAD FAILED: {why}\nDon't study it from a web player instead: frames get lost and nothing can be measured.")
+    return path, src
 
 
 def probe(path):
@@ -972,9 +955,7 @@ def main():
     p.add_argument("--to", dest="t1", type=float, required=True, help="end, seconds")
     p.add_argument("--name", help="name for the curve file")
     a = ap.parse_args()
-    for t in ("ffmpeg", "ffprobe"):
-        if not shutil.which(t):
-            sys.exit(f"{t} is not installed (macOS: brew install ffmpeg).")
+    need_ffmpeg()
     {"analyze": analyze, "zoom": zoom, "track": track}[a.cmd](a)
 
 

@@ -88,7 +88,9 @@ text moment and the last frame.
 
 - [ ] It's the film they approved. Anything different is on your list to tell them.
 - [ ] The first second works with no context and no sound.
-- [ ] No jump, snap, stop or empty frame at any join. Speed carries through, and `graph` shows hills, not kinks.
+- [ ] No jump, snap, stop or empty frame at any join. Speed carries through, and `graph` shows hills, not kinks. `motion.py film` finds nothing that isn't smooth.
+- [ ] Every join has something that pulls you across, or is a hard cut on purpose (`scripts/cuts.py`, see `editing.md`).
+- [ ] The hero moment is the best thing in the film, and the rest isn't far below it.
 - [ ] Loud and quiet take turns. Every effect that's there does something.
 - [ ] Nothing floats: everything touches something or has the right shadow.
 - [ ] Nothing slides on the footage it's stuck to.
@@ -98,4 +100,4 @@ text moment and the last frame.
 - [ ] Arrivals sit on the beat (within about 40 ms).
 - [ ] Voice clear over the music, no line cut off, no effect that sticks out.
 - [ ] Size, length and loudness as planned.
-- [ ] Next to the reference: does it look like the same family?
+- [ ] Next to the reference: does it look like the same family? `motion.py compare` has been repeated until nothing important is left.

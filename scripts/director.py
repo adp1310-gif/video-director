@@ -95,7 +95,7 @@ class Html:
         shutil.rmtree(d, ignore_errors=True); hf("snapshot", self.f, "--at", ",".join(f"{t:g}" for t in T), "--output", d, "--keep", "--no-end")
         for t in T:
             p = os.path.join(d, f"at-{t:g}s.png")
-            if not os.path.exists(p): sys.exit(f"HyperFrames gave no picture for {t:g} s; it made {sorted(os.listdir(d))[:8]}")
+            if not os.path.exists(p): sys.exit(f"HyperFrames gave no picture for {t:g} s; it made {sorted(ls(d))[:8]}")
             self.got[t] = Image.open(p).convert("RGB").copy()
         shutil.rmtree(d, ignore_errors=True)
 
@@ -122,12 +122,17 @@ def picture(kit, film, t, scale, blur=False):
 
 # ------------------------------------------------------------------ setup
 
+def ls(d):
+    "what's in a folder, without the ._ helper files macOS leaves on external drives"
+    return [x for x in os.listdir(d) if x[:2] != "._"]
+
+
 def doctor(a):
     ok = True
     def line(good, what, why, fix=""):
         print(("  ok       " if good else "  MISSING  ") + what + ("" if good else f"  ({why}). {fix}"))
     ff = shutil.which("ffmpeg") and shutil.which("ffprobe"); ok &= bool(ff)
-    line(ff, "ffmpeg", "needed for everything", "macOS: brew install ffmpeg · Windows: winget install ffmpeg · Linux: apt install ffmpeg")
+    line(ff, "ffmpeg", "needed for everything", "`scripts/fetch.py` and `scripts/motion.py` fetch a copy by themselves; better: macOS: brew install ffmpeg · Windows: winget install ffmpeg · Linux: apt install ffmpeg")
     line(shutil.which("uv"), "uv", "handy: runs these tools without installing Python packages", "https://docs.astral.sh/uv/")
     for m, why in (("numpy", ""), ("PIL", ""), ("cv2", ""), ("skia", "")):
         got = importlib.util.find_spec(m) is not None; ok &= got; line(got, f"python: {m}", "needed", "use `uv run`, or pip install numpy pillow opencv-python-headless skia-python")
@@ -144,7 +149,7 @@ def new(a):
     SHAPE = (r"\(\d+, \d+\), 60", r'"size": \[[^\]]*\]', r'data-width="\d+" data-height="\d+"', r"width=\d+, height=\d+")
     norm = lambda p: re.sub("|".join(SHAPE), "SIZE", rd(p)); same = lambda x, y: os.path.exists(x) and norm(x) == norm(y)                    # a chosen shape is not "worked on"
     if any(os.path.exists(os.path.join(f, n)) for n in ("film.py", "index.html")):          # an untouched template may be swapped for another one
-        old = next((t for t in os.listdir(TD) if t[0] != "." and all(same(os.path.join(f, n), os.path.join(TD, t, n)) for n in files(t))), None)
+        old = next((t for t in ls(TD) if t[0] != "." and all(same(os.path.join(f, n), os.path.join(TD, t, n)) for n in files(t))), None)
         if not old: sys.exit("there is already a film here that has been worked on; nothing was changed")
         a.size = a.size or "x".join(map(str, read_plan(f)["size"]))                         # keep the shape they chose
         for n in files(old): os.remove(os.path.join(f, n))
@@ -156,7 +161,7 @@ def new(a):
         for r, b in zip(SHAPE, (f"({w}, {h}), 60", f'"size": [{w}, {h}]', f'data-width="{w}" data-height="{h}"', f"width={w}, height={h}")): s = re.sub(r, b, s)
         open(p, "w", encoding="utf-8").write(s)
     for d in ("media", "sound", "sheets", "out"): os.makedirs(os.path.join(f, d), exist_ok=True)
-    print("made", f, sorted(os.listdir(f)))
+    print("made", f, sorted(ls(f)))
 
 
 # ------------------------------------------------------------------ the person's own material
@@ -179,7 +184,7 @@ def scan(a):
     f = os.path.abspath(a.folder); files = []
     for s in a.src:
         s = os.path.expanduser(s)
-        files += [os.path.join(d, n) for d, _, ns in os.walk(s) for n in ns] if os.path.isdir(s) else [s]
+        files += [os.path.join(d, n) for d, _, ns in os.walk(s) for n in ns if n[:2] != "._"] if os.path.isdir(s) else [s]
     files = sorted(p for p in files if p.lower().endswith(VIDEO + PHOTO) and os.path.basename(p)[0] != ".")[:a.max]
     if not files: sys.exit("no videos or photos found there")
     def one(p):
@@ -237,7 +242,7 @@ def clip(a):
         tool = os.path.join(f, "media", ".sdr")
         if not os.path.exists(tool): must(["swiftc", "-O", os.path.join(HERE, "sdr.swift"), "-o", tool])
         must([tool, a.video, o, a.start, n, a.fps])
-        for x in os.listdir(o):                                             # phones film in 4K; keep only the size we draw at
+        for x in ls(o):                                             # phones film in 4K; keep only the size we draw at
             q = os.path.join(o, x); im = Image.open(q)
             if im.width <= a.width: break
             im.resize((a.width, round(im.height * a.width / im.width)), Image.LANCZOS).save(q, quality=93)
@@ -245,14 +250,14 @@ def clip(a):
         tm = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p," if m["hdr"] else ""
         must(["ffmpeg", "-v", "error", "-ss", a.start, "-i", a.video, "-vf", f"{tm}fps={a.fps},scale='min({a.width},iw)':-2:flags=lanczos", "-frames:v", n, "-q:v", 2, "-start_number", 0, os.path.join(o, "%03d.jpg")])
         if m["hdr"]: print("HDR clip converted with a general recipe: compare the colours with the original")
-    print(f"{sum(os.path.getsize(os.path.join(o, x)) for x in os.listdir(o)) / 1e6:.0f} MB,", len(os.listdir(o)), "frames in", os.path.relpath(o, f), "· use it as Media('media/%s')" % a.name)
+    print(f"{sum(os.path.getsize(os.path.join(o, x)) for x in ls(o)) / 1e6:.0f} MB,", len(ls(o)), "frames in", os.path.relpath(o, f), "· use it as Media('media/%s')" % a.name)
     if os.path.exists(os.path.join(f, "index.html")):                          # a browser plays a file, not a folder
         must(["ffmpeg", "-v", "error", "-y", "-framerate", a.fps, "-i", os.path.join(o, "%03d.jpg"), "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "14", "-g", "10", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", o + ".mp4"]); print(f'in index.html: <video class="clip" src="media/{a.name}.mp4" muted data-start="0" data-duration="{a.seconds:g}">. The folder of frames is only needed for `track`')
 
 
 def look(a):
     f = os.path.abspath(a.folder); d = os.path.join(f, "media", a.clip); C = []
-    if os.path.isdir(d): F = sorted(x for x in os.listdir(d) if x.endswith(".jpg")); at = [int(x) for x in a.at] if a.at else sorted({0, len(F) // 2, len(F) - 1}); G = [(f"frame {i}", cv2.imread(os.path.join(d, F[min(i, len(F) - 1)]))) for i in at]
+    if os.path.isdir(d): F = sorted(x for x in ls(d) if x.endswith(".jpg")); at = [int(x) for x in a.at] if a.at else sorted({0, len(F) // 2, len(F) - 1}); G = [(f"frame {i}", cv2.imread(os.path.join(d, F[min(i, len(F) - 1)]))) for i in at]
     else: L = probe(a.clip)["seconds"]; G = [(f"{t:.2f} s", grab(a.clip, t, 1280)) for t in (a.at or [L * k for k in (.06, .2, .34, .48, .62, .76, .9)])]
     for name, im in G:
         if im is None: continue
@@ -276,7 +281,7 @@ def compare(a):
 def track(a):
     """Follows a flat surface through a clip. Points are matched against the start frame, checked forwards and
     backwards, then smoothed. The numbers it prints say how much to trust it."""
-    f = os.path.abspath(a.folder); d = os.path.join(f, "media", a.clip); F = sorted(x for x in os.listdir(d) if x.endswith(".jpg")); n = len(F); k0 = min(a.frame, n - 1)
+    f = os.path.abspath(a.folder); d = os.path.join(f, "media", a.clip); F = sorted(x for x in ls(d) if x.endswith(".jpg")); n = len(F); k0 = min(a.frame, n - 1)
     g = lambda x: cv2.imread(os.path.join(d, x), 0); h0, w0 = g(F[0]).shape; W, H = 960, round(960 * h0 / w0); G = [cv2.resize(g(x), (W, H), interpolation=cv2.INTER_AREA) for x in F]
     cx, cy, w = [float(v) for v in a.box.split(",")]; cx, cy, w = cx * W, cy * H, w * W; h = w * H / W; e = a.reach; mask = np.zeros((H, W), np.uint8)
     cv2.rectangle(mask, (int(cx - w * e / 2), int(cy - h * e / 2)), (int(cx + w * e / 2), int(cy + h * e / 2)), 255, -1); p0 = cv2.goodFeaturesToTrack(G[k0], 500, .008, 5, mask=mask)
@@ -304,7 +309,7 @@ def track(a):
 def treat(a):
     "a copy of the clip with the look on every frame; the original stays as it was"
     f = os.path.abspath(a.folder); sys.path.insert(0, HERE); from looks import LOOKS, clean
-    s = os.path.join(f, "media", a.clip); F = sorted(os.path.join(s, x) for x in os.listdir(s) if x.lower().endswith((".jpg", ".png"))) if os.path.isdir(s) else [s] * int(round(a.seconds * 30)) if os.path.isfile(s) else sys.exit(f"nothing called {a.clip} in {f}/media")
+    s = os.path.join(f, "media", a.clip); F = sorted(os.path.join(s, x) for x in ls(s) if x.lower().endswith((".jpg", ".png"))) if os.path.isdir(s) else [s] * int(round(a.seconds * 30)) if os.path.isfile(s) else sys.exit(f"nothing called {a.clip} in {f}/media")
     name = f"{os.path.splitext(a.clip)[0]}_{a.look}"; o = os.path.join(f, "media", name); shutil.rmtree(o, ignore_errors=True); os.makedirs(o); W, H = read_plan(f)["size"]
     def one(k):
         im = cv2.imread(F[k]); z = max(W / im.shape[1], H / im.shape[0]); im = cv2.resize(im, (math.ceil(im.shape[1] * z), math.ceil(im.shape[0] * z)), interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC); y, x = (im.shape[0] - H) // 2, (im.shape[1] - W) // 2
@@ -347,9 +352,12 @@ def problems(P):
         for key, limit, what in (("voice", 2.9, "said"), ("text", 3.4, "read")):
             w = len(re.findall(r"\S+", s.get(key) or ""))
             if w and w / L > limit * 1.05: out.append(f"shot {n}: {w} words can't be {what} in {L:.1f} s (needs about {w / limit:.1f} s)")
+        r = s.get("ref")
+        if r and not (isinstance(r, list) and len(r) == 2 and all(isinstance(q, (int, float)) for q in r) and r[0] < r[1]): out.append(f"shot {n}: \"ref\" is two times in the reference, like [0.7, 2.0]")
         if not s.get("see"): out.append(f"shot {n} doesn't say what we see")
         if s is not S[-1] and not s.get("join"): out.append(f"shot {n} doesn't say how it joins the next one")
     if abs(end - P["seconds"]) > .02: out.append(f"the shots add up to {end} s, the film is {P['seconds']} s")
+    if len(S) > 2 and not any(s.get("hero") for s in S): out.append("no shot is marked as the one people will remember (\"hero\": true)")
     if not (S and S[0].get("hook")): out.append("nothing says why someone keeps watching after the first second (shot 1, \"hook\")")
     return out
 
@@ -369,7 +377,7 @@ def plan(a):
     L += [f"- Size: {P['size'][0]}x{P['size'][1]}, {P['fps']} frames a second, {P['seconds']} seconds", "", "| # | Time | What we see | Words | Sound | How it joins the next |", "|---|---|---|---|---|---|"]
     for s in P["shots"]:
         words = " ".join(x for x in (f"Voice: “{esc(s['voice'])}”" if s.get("voice") else "", f"On screen: “{esc(s['text'])}”" if s.get("text") else "") if x)
-        L.append(f"| {s['n']} | {s['from']:.1f}–{s['to']:.1f} s | **{esc(s['name'])}{', ' + esc(s['level']) if s.get('level') else ''}.** {esc(s['see'])} | {words or '–'} | {esc(s.get('sound')) or '–'} | {esc(s.get('join')) or '–'} |")
+        L.append(f"| {s['n']} | {s['from']:.1f}–{s['to']:.1f} s | **{esc(s['name'])}{', ' + esc(s['level']) if s.get('level') else ''}{', the hero moment' if s.get('hero') else ''}.** {esc(s['see'])} | {words or '–'} | {esc(s.get('sound')) or '–'} | {esc(s.get('join')) or '–'} |")
     if P.get("need"): L += ["", "## Still needed"] + [f"- {x}" for x in P["need"]]
     if P.get("costs"): L += ["", "## What it will cost", P["costs"]]
     open(os.path.join(f, "PLAN.md"), "w", encoding="utf-8").write("\n".join(L) + "\n"); bad = problems(P)
@@ -393,7 +401,7 @@ def board(a):
             body = [] if k else [(kind, l) for kind, v, form in said if v for l in wrap(form.format(v), cw // 8)]
             cells.append((im, head if not k else f"{head}  (at {t:.1f} s)", body))
     os.makedirs(os.path.join(f, "sheets"), exist_ok=True)
-    for x in os.listdir(os.path.join(f, "sheets")):
+    for x in ls(os.path.join(f, "sheets")):
         if x.startswith("board_"): os.remove(os.path.join(f, "sheets", x))
     for p in range(0, len(cells), per):
         C = cells[p:p + per]; rows = [C[i:i + cols] for i in range(0, len(C), cols)]; hs = [ph + 44 + 21 * max(len(c[2]) for c in r) + pad for r in rows]; S = Image.new("RGB", (cols * (cw + pad) + pad, 62 + sum(hs) + pad), "#f6f5f2"); d = ImageDraw.Draw(S)
@@ -478,7 +486,7 @@ def render(a):
     fps = min(30, film.FPS) if draft else film.FPS; scale = 640 / max(film.SIZE) if draft else 1; N = int(round(film.DUR * fps)); step = int(fps * 2); R = [(i, min(N, i + step)) for i in range(0, N, step)]; h = print_hash(f)
     d = os.path.join(f, "out", "draft_parts" if draft else "parts"); os.makedirs(d, exist_ok=True); stamp = os.path.join(d, "made_from.txt"); old = open(stamp).read() if os.path.exists(stamp) else h
     keep = lambda r: old == h or (a.redo is not None and not any(r[0] / fps < y and r[1] / fps > x for x, y in a.redo)); names = {r: os.path.join(d, f"{r[0]:06d}_{r[1]:06d}.mp4") for r in R}
-    for x in os.listdir(d):
+    for x in ls(d):
         p = os.path.join(d, x)
         if x.endswith(".mp4") and (p not in names.values() or not keep(next(r for r in R if names[r] == p))): os.remove(p)
     open(stamp, "w").write(h); todo = [r for r in R if not os.path.exists(names[r])]; t0 = time.time()
@@ -525,7 +533,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest="cmd", required=True)
     def add(name, fn, folder=True):
         p = sp.add_parser(name); p.set_defaults(fn=fn); folder and p.add_argument("folder"); return p
-    add("doctor", doctor, False); p = add("new", new); p.add_argument("--template", default="starter", choices=sorted(x for x in os.listdir(os.path.join(HERE, "..", "templates")) if x[0] != ".")); p.add_argument("--size", help="1920x1080 (default), 1080x1920 for reels and shorts, 1080x1080")
+    add("doctor", doctor, False); p = add("new", new); p.add_argument("--template", default="starter", choices=sorted(x for x in ls(os.path.join(HERE, "..", "templates")) if x[0] != ".")); p.add_argument("--size", help="1920x1080 (default), 1080x1920 for reels and shorts, 1080x1080")
     p = add("scan", scan); p.add_argument("src", nargs="+"); p.add_argument("--max", type=int, default=120)
     p = add("clip", clip); p.add_argument("video"); p.add_argument("--name", required=True); p.add_argument("--start", type=float, default=0); p.add_argument("--seconds", type=float, required=True); p.add_argument("--fps", type=float, default=30); p.add_argument("--width", type=int, default=1920)
     p = add("words", words); p.add_argument("clips", nargs="*", type=int); p.add_argument("--model", default="small"); p.add_argument("--language")

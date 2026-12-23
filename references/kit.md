@@ -32,6 +32,10 @@ my-film/
 | `plan`, `board` | check the plan, draw the storyboard |
 | `stills my-film 1.5 4` · `strip my-film --from 3 --to 3.8` | look at moments and at motion |
 | `compare my-film ref.mp4 --pairs 1.2=3.4,5=6.1` | reference above, ours below |
+| `scripts/cuts.py out/draft.mp4 --plan my-film` | both sides of every join, and what carries the viewer across (a script of its own, see `editing.md`) |
+| `scripts/motion.py layers <video> --from 3 --to 4.6` | the speed graph of every layer in a moment, measured from the picture (see `breakdown.md`) |
+| `scripts/motion.py compare my-film/reference my-film` | ours next to the original: what differs, what isn't smooth, what to change. Repeat after each repair |
+| `scripts/motion.py film my-film` | without a reference: every shot checked for stutter, shaking, stops and kinks |
 | `render my-film --draft` | small and quick, allowed before approval |
 | `render my-film` | the film; needs `"approved"` in plan.json |
 | `render my-film --redo 8-10.5` | after a small change, only those seconds. It keeps the rest as it was, so use it only when nothing else changed |

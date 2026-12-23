@@ -19,6 +19,8 @@ we take from the reference), `size`, `fps`, `seconds`, `voice`, `music`, `effect
 | `text` | words on screen |
 | `sound` | what we hear besides the voice |
 | `join` | how it gets to the next shot. If you can't fill this in, the transition isn't designed yet. Write "cut" or "flash" for a real cut, so the checker knows it's meant |
+| `ref` | with a reference: which seconds of theirs this shot follows, `[0.7, 2.0]`. `motion.py compare` uses it to put ours next to the original |
+| `hero` | `true` on the one shot people will remember. It gets finished first |
 | `hook` | shot 1 only: why someone is still here after one second |
 | `show` | moments (film seconds) to draw on the sheet. Give two or three for a shot where something changes |
 | `image` | a sketch or still to use on the sheet instead of the film's own picture |

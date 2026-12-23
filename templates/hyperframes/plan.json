@@ -15,7 +15,7 @@
  "fonts": "Inter Black",
  "shots": [
   {"n": 1, "from": 0.0, "to": 2.6, "show": [0.3, 1.5, 2.3], "name": "The line", "hook": "a dot drops in before anything can be read, and the sentence jumps up around it", "see": "The dot bounces and turns out to be the full stop. Then it grows until it fills the frame.", "text": "Say one thing well.", "sound": "small tap on each bounce", "join": "the dot becomes the next background"},
-  {"n": 2, "from": 2.6, "to": 6.0, "show": [3.2, 4.2, 5.3], "name": "The product", "see": "The phone comes up turning, in real 3D. The camera goes into its screen.", "text": "Show it for real", "sound": "low slow whoosh into the screen", "join": "we fly into the screen, its colour is the next background"},
+  {"n": 2, "from": 2.6, "to": 6.0, "show": [3.2, 4.2, 5.3], "name": "The product", "hero": true, "see": "The phone comes up turning, in real 3D. The camera goes into its screen.", "text": "Show it for real", "sound": "low slow whoosh into the screen", "join": "we fly into the screen, its colour is the next background"},
   {"n": 3, "from": 6.0, "to": 8.3, "show": [6.5, 7.5, 7.9], "name": "The number", "see": "Bars grow, the number counts up. The last bar grows over everything.", "text": "Prove it once 42%", "sound": "soft rise with the bars", "join": "the last bar becomes the next background"},
   {"n": 4, "from": 8.3, "to": 10.6, "show": [9.4], "name": "The name", "see": "Name and address, moving very slightly.", "text": "Your name yoursite.com", "sound": "one low note with the music", "join": ""}
  ],

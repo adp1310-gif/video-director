@@ -187,7 +187,7 @@ class Media:
 
     def __init__(self, src, fps=30, start=0.0, loop="bounce", focus=(.5, .5)):
         self.src, self.fps, self.start, self.loop, self.focus, p = src, fps, start, loop, focus, path(src)
-        self.files = sorted(os.path.join(p, f) for f in os.listdir(p) if f.lower().endswith((".jpg", ".png"))) if os.path.isdir(p) else [p] if os.path.isfile(p) else []
+        self.files = sorted(os.path.join(p, f) for f in os.listdir(p) if f[:2] != "._" and f.lower().endswith((".jpg", ".png"))) if os.path.isdir(p) else [p] if os.path.isfile(p) else []
         self.missing, self.still = not self.files, len(self.files) == 1
         t = path(src.rstrip("/") + ".track.json")
         self.track = json.load(open(t)) if os.path.exists(t) else None

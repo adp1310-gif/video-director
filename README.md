@@ -94,6 +94,9 @@ money or credits; it tells you the price and asks before using them.
 | `scripts/director.py` | clips in, tracking, storyboards, rendering, checks |
 | `scripts/sound.py` | voices, tempo, free recorded effects, the mix |
 | `scripts/breakdown.py` | measures a reference video (from [Video Breakdown](https://github.com/adp1310-gif/video-breakdown)) |
+| `scripts/fetch.py` | downloads a reference from a link, and gets yt-dlp and ffmpeg by itself if they're missing |
+| `scripts/motion.py` | follows every layer through every frame, draws its speed graph, and compares your film with the original |
+| `scripts/cuts.py` | both sides of every cut, and what carries the viewer across |
 | `scripts/kit.py` | the drawing kit: speed graphs, camera, type, footage, match cuts, transitions, motion blur |
 | `scripts/looks.py` | old TV, filmed screen, burnt film, whips |
 | `templates/` | simple working files Claude starts from, so it never begins with an empty page |

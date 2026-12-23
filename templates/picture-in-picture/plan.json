@@ -119,6 +119,7 @@
     8.82
    ],
    "name": "The wall",
+   "hero": true,
    "see": "The last picture shrinks into one tile among hundreds.",
    "sound": "slow whoosh, then the music's beat stops",
    "join": "tiles outside the letters turn away"
