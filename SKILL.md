@@ -13,6 +13,13 @@ You know how to get there. The work goes in this order because each step is chea
 Two things ruin these films. Building before the idea is agreed, so an hour of rendering gets thrown away. And calling
 something good from still pictures when the motion, the sound or the story isn't. The steps below exist to stop both.
 
+**Think like three people, in this order.** They argue, and the film gets better.
+
+- **The storyteller** asks: what is the one thing they'll tell a friend tomorrow? How would you say it across a table, in plain words? How the
+  message is packaged decides more than any effect.
+- **The editor** asks: what does each shot do that the last one didn't? Where does it get loud, where quiet? What can go?
+- **The motion designer** asks: what does each layer do, on which curve, and how does this scene *become* the next one?
+
 `<skill>` below is the folder this file is in. Run the tools with `uv run <skill>/scripts/director.py …` (it fetches what it
 needs), or `python3` if the packages are installed. Run `director.py doctor` once, before you promise anything.
 
@@ -51,7 +58,8 @@ moving. Close enough is what makes a copy feel cheap. Put your frame next to the
 
 ## 3. Find the story
 
-Read `references/story-and-script.md`. Ask what they already have in mind and build on it. If they have nothing, look at what
+Read `references/story-and-script.md`. **Settle the packaging first:** the message in one plain sentence and the angle that makes someone care.
+Script and pictures come after that. Ask what they already have in mind and build on it. If they have nothing, look at what
 could carry a film: a product, a website, a mascot, a logo with a shape in it, one good clip, a number, a joke only their
 people get. Offer **three directions** in a few lines each, with the first second, the turn and the last frame. Recommend one.
 
@@ -72,6 +80,9 @@ Read `references/voice-and-sound.md`. Decide together: voice, words on screen, o
 
 Choose what draws the film. `references/engines.md` has the details: **the kit** (`film.py`) for real footage, tracking, characters and
 picture inside picture; **HyperFrames** (`index.html`) for words, app screens, charts, websites and real 3D. They can be combined.
+
+Decide for each shot whether it is loud or quiet, and how it becomes the next one (`references/motion.md`). Go crazy where the moment needs
+it, stay minimal where it doesn't.
 
 Write the plan. `references/plan.md` has the format and what a good plan looks like. (`new` on the same folder can still swap an
 untouched template for another one, or change its shape.)
@@ -106,15 +117,16 @@ video clips need their own yes with the price.
 
 ## 6. Build it
 
-Read `references/kit.md` (the tools), `references/engines.md` for a HyperFrames film, and `references/craft.md` (how it should feel). `references/recipes.md` explains the bigger
-effects: picture inside picture, characters in real footage, flying through a shape, a wall that becomes a logo. If shots
+Read `references/kit.md` (the tools), `references/engines.md` for a HyperFrames film, `references/craft.md` (how it should feel) and
+`references/motion.md` (speed graphs, what each layer gets, transitions). `references/recipes.md` explains the bigger
+effects: picture inside picture, match cuts, old TV and whips, characters in real footage, flying through a shape, a wall that becomes a logo. If shots
 need AI-made pictures or video, read `references/ai-shots.md` first, because that is where credits get wasted.
 
 Work in this order, so problems show up while they're cheap: all clips placed → timing on the music → camera → characters
-and type → joins → sound. Keep to the plan. If something in it doesn't work, say so and offer a fix; don't quietly
+and type → joins → layers and polish → sound. Keep to the plan. If something in it doesn't work, say so and offer a fix; don't quietly
 swap in another idea.
 
-Look as you go: `strip` shows every frame of a moment and `render --draft` gives a quick small film to judge the timing.
+Look as you go: `graph` shows whether the moves are smooth, `strip` shows every frame of a moment and `render --draft` gives a quick small film to judge the timing.
 
 ## 7. Check it before they see it
 

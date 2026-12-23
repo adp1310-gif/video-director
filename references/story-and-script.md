@@ -6,6 +6,21 @@ Say it in one sentence without naming an effect. "Everyone in the room was build
 glitch text" isn't. The effect should *be* the idea: a pull-back where each screen sits inside a bigger one says "you're part of
 something bigger" before any word does.
 
+## Package it first
+
+People don't share information, they share the way it was put. Before a script or a picture, write these three lines:
+
+1. **The message:** what someone should repeat to a friend, in the words they'd use. "Security training" isn't one. "They built an app so you can
+   break into it" is.
+2. **The way in:** the most surprising, funny or true side of it. Try five and keep one: a contradiction, a confession, one person's bad day, a
+   number, a question everybody secretly has, the thing shown from the wrong end.
+3. **The proof:** the one thing we can show that makes it believable.
+
+The same facts, packaged: *"Our hackathon teaches how to find access-control bugs"* or *"An intern changes one number in a web address and finds out the CEO is
+in Goa."* The second one is the film. The facts can come after.
+
+If the packaging is weak, no effect saves it. If it's strong, a white screen and one voice are enough.
+
 ## Shape
 
 | Part | Job | For a 20 s film |
@@ -41,6 +56,15 @@ Read it aloud in your head at speaking pace. Tell them honestly:
 5. **Does the picture already say it?** Then cut the line.
 6. **Does the end pay off the beginning?** Read the first and last lines together.
 7. **Does it fit?** About 2.5 words a second for a calm voice, 2.9 at most. `director.py plan` counts for you.
+
+**Write it the way it's said.** Tell the story out loud to one friend who knows nothing about it, then write down what you said and cut a third.
+Keep the small words (so, but, and then, you know what happened?). Short words over long ones, "you" over "users". No sentence you'd be embarrassed
+to say across a table. Raw is good; sloppy isn't: every line still moves the story on.
+
+| Written | Said |
+|---|---|
+| We're thrilled to announce a revolutionary platform for seamless collaboration | You know that file called final_final_3? We made sure it never happens again |
+| Participants will gain hands-on experience in application security | We give you an app. You break in. That's the whole day |
 
 Give your verdict in a sentence, then what to keep, then your version next to theirs. Don't rewrite in silence.
 

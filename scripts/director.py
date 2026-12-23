@@ -12,6 +12,8 @@
   director.py words  <film-folder> [clip numbers]           what people say in the clips (needs whisper; a few minutes)
   director.py look   <film-folder> <clip or video> [--box cx,cy,w]   big stills with a ruler, to read positions and pick moments
   director.py track  <film-folder> <clip> --box cx,cy,w     follow a screen or surface, so things stay stuck to it
+  director.py treat  <film-folder> <clip or photo> --look tv|screen|burn|whip-in|whip-out    bake a look into a copy of a clip
+  director.py graph  <film-folder> [name ...]    draws value and speed of every move in GRAPHS, and warns about kinks
   director.py plan   <film-folder> [--times]                check plan.json, write PLAN.md (the shot table). --times takes the shot times from film.py
   director.py board  <film-folder>                          the storyboard sheets to show the person
   director.py stills <film-folder> 1.0 2.5 ...              single frames at full size
@@ -299,6 +301,34 @@ def track(a):
     print(f"{n} frames, {len(p0)} points, fewest that agreed {few if few < 999 else 0}, frames guessed {lost}, biggest step {step:.1f} px. Open {o} and check the red box stays on the surface")
 
 
+def treat(a):
+    "a copy of the clip with the look on every frame; the original stays as it was"
+    f = os.path.abspath(a.folder); sys.path.insert(0, HERE); from looks import LOOKS, clean
+    s = os.path.join(f, "media", a.clip); F = sorted(os.path.join(s, x) for x in os.listdir(s) if x.lower().endswith((".jpg", ".png"))) if os.path.isdir(s) else [s] * int(round(a.seconds * 30)) if os.path.isfile(s) else sys.exit(f"nothing called {a.clip} in {f}/media")
+    name = f"{os.path.splitext(a.clip)[0]}_{a.look}"; o = os.path.join(f, "media", name); shutil.rmtree(o, ignore_errors=True); os.makedirs(o); W, H = read_plan(f)["size"]
+    def one(k):
+        im = cv2.imread(F[k]); z = max(W / im.shape[1], H / im.shape[0]); im = cv2.resize(im, (math.ceil(im.shape[1] * z), math.ceil(im.shape[0] * z)), interpolation=cv2.INTER_AREA if z < 1 else cv2.INTER_CUBIC); y, x = (im.shape[0] - H) // 2, (im.shape[1] - W) // 2
+        cv2.imwrite(os.path.join(o, f"{k:03d}.jpg"), clean(np.asarray(LOOKS[a.look](im[y:y + H, x:x + W], k, len(F), np.random.default_rng(k + 7)), np.float32)), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    list(ThreadPoolExecutor(2).map(one, range(len(F)))); show = [cv2.resize(cv2.imread(os.path.join(o, f"{min(k, len(F) - 1):03d}.jpg")), (480, round(480 * H / W))) for k in (0, 1, 3, len(F) // 2, len(F) - 2, len(F) - 1)]
+    os.makedirs(os.path.join(f, "sheets"), exist_ok=True); sh = os.path.join(f, "sheets", f"look_{name}.jpg"); cv2.imwrite(sh, np.vstack([np.hstack(show[:3]), np.hstack(show[3:])])); print(f"{len(F)} frames in media/{name} · use it as Media('media/{name}', loop='hold') · open {sh}")
+
+
+def graph(a):
+    "GRAPHS = {name: (function of t, from, to)} in film.py -> a sheet with the value on top and its speed below. A kink in the speed is what people feel as a jerk"
+    _, film, kit = load(os.path.abspath(a.folder)); G = getattr(film, "GRAPHS", None) or {n: (kit.curve(n), 0, 1) for n in kit.CURVES}; G = {k: v for k, v in G.items() if not a.names or k in a.names}
+    if not G: sys.exit("no such graph")
+    w, h, col = 460, 380, 3; sheet = np.full((h * math.ceil(len(G) / col), w * col, 3), 244, np.uint8)
+    for i, (name, (fn, t0, t1)) in enumerate(G.items()):
+        x0, y0 = i % col * w + 30, i // col * h; T = np.linspace(t0, t1, 601); v = np.array([float(fn(t)) for t in T]); s = np.gradient(v, T); jump = np.abs(np.diff(s, 2)).max() / max(np.ptp(s), 1e-9)
+        def line(y, top, size, colour):
+            lo, hi = min(y.min(), 0), max(y.max(), 1e-9); p = np.stack([x0 + np.linspace(0, w - 60, len(y)), top + size - (y - lo) / max(hi - lo, 1e-9) * size], 1)
+            z = int(top + size + lo / max(hi - lo, 1e-9) * size); cv2.line(sheet, (x0, z), (x0 + w - 60, z), (205, 205, 205), 1, cv2.LINE_AA); cv2.polylines(sheet, [np.round(p * 16).astype(np.int32)], False, colour, 3, cv2.LINE_AA, 4)
+        kink = jump > .12; cv2.putText(sheet, name, (x0, y0 + 34), cv2.FONT_HERSHEY_SIMPLEX, .75, (20, 20, 20), 2, cv2.LINE_AA); line(v, y0 + 60, 120, (150, 60, 20)); line(s, y0 + 220, 110, (40, 70, 220))
+        cv2.putText(sheet, "value" + " " * 26 + "speed below" + ("   KINK" if kink else ""), (x0, y0 + 205), cv2.FONT_HERSHEY_SIMPLEX, .42, (40, 40, 200) if kink else (120, 120, 120), 1, cv2.LINE_AA)
+        print(f"{name:<14} starts at speed {s[0]:6.2f}  peak {np.abs(s).max():6.2f} at {T[np.abs(s).argmax()]:.2f}  ends at {s[-1]:6.2f}" + ("   <- the speed jumps: two moves meet badly here" if kink else ""))
+    o = os.path.join(os.path.abspath(a.folder), "sheets"); os.makedirs(o, exist_ok=True); cv2.imwrite(os.path.join(o, "graphs.jpg"), sheet); print(os.path.join(o, "graphs.jpg"))
+
+
 # ------------------------------------------------------------------ plan and boards
 
 def read_plan(f):
@@ -334,12 +364,12 @@ def plan(a):
         for s, (x, y, m) in zip(P["shots"], K): s["from"], s["to"], s["show"] = x, y, list(m) if isinstance(m, (list, tuple)) else [m]
         P["seconds"], P["fps"], P["size"] = film.DUR, film.FPS, list(film.SIZE); json.dump(P, open(os.path.join(f, "plan.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False); print("shot times taken from film.py")
     esc = lambda s: str(s or "").replace("|", "/").replace("\n", " ")
-    L = [f"# {P['title']}: plan", "", f"**The idea:** {P['idea']}", ""]
+    L = [f"# {P['title']}: plan", "", f"**The idea:** {P['idea']}", ""] + ([f"**What people will repeat:** {P['message']}", ""] if P.get("message") else [])
     L += [f"- {k}: {P[v]}" for k, v in (("For", "for"), ("Where it will be posted", "where"), ("Reference", "reference"), ("What we keep from the reference", "keep"), ("Voice", "voice"), ("Music", "music"), ("Sound effects", "effects"), ("Colours", "colours"), ("Fonts", "fonts")) if P.get(v)]
     L += [f"- Size: {P['size'][0]}x{P['size'][1]}, {P['fps']} frames a second, {P['seconds']} seconds", "", "| # | Time | What we see | Words | Sound | How it joins the next |", "|---|---|---|---|---|---|"]
     for s in P["shots"]:
         words = " ".join(x for x in (f"Voice: “{esc(s['voice'])}”" if s.get("voice") else "", f"On screen: “{esc(s['text'])}”" if s.get("text") else "") if x)
-        L.append(f"| {s['n']} | {s['from']:.1f}–{s['to']:.1f} s | **{esc(s['name'])}.** {esc(s['see'])} | {words or '–'} | {esc(s.get('sound')) or '–'} | {esc(s.get('join')) or '–'} |")
+        L.append(f"| {s['n']} | {s['from']:.1f}–{s['to']:.1f} s | **{esc(s['name'])}{', ' + esc(s['level']) if s.get('level') else ''}.** {esc(s['see'])} | {words or '–'} | {esc(s.get('sound')) or '–'} | {esc(s.get('join')) or '–'} |")
     if P.get("need"): L += ["", "## Still needed"] + [f"- {x}" for x in P["need"]]
     if P.get("costs"): L += ["", "## What it will cost", P["costs"]]
     open(os.path.join(f, "PLAN.md"), "w", encoding="utf-8").write("\n".join(L) + "\n"); bad = problems(P)
@@ -502,6 +532,8 @@ def main():
     p = add("look", look); p.add_argument("clip"); p.add_argument("--box"); p.add_argument("--at", type=lambda s: [float(x) for x in s.split(",")], help="seconds in a video, frame numbers in a clip")
     p = add("compare", compare); p.add_argument("reference"); p.add_argument("--pairs", required=True, help="reference second = our second: 1.2=3.4,5=6.1")
     p = add("track", track); p.add_argument("clip"); p.add_argument("--box", required=True, help="centre x, centre y, width of the surface, as fractions of the frame: .52,.40,.18"); p.add_argument("--frame", type=int, default=0, help="the frame the box was read from"); p.add_argument("--reach", type=float, default=1.9, help="how far around the box to look for detail (1 = the box itself)")
+    p = add("graph", graph); p.add_argument("names", nargs="*")
+    p = add("treat", treat); p.add_argument("clip"); p.add_argument("--look", required=True, choices=["tv", "screen", "burn", "whip-in", "whip-out"]); p.add_argument("--seconds", type=float, default=1.5, help="how long, for a photo or screenshot")
     p = add("plan", plan); p.add_argument("--times", action="store_true"); add("board", board); p = add("stills", stills); p.add_argument("at", nargs="+", type=float); p.add_argument("--scale", type=float, default=1)
     p = add("strip", strip); p.add_argument("--from", dest="start", type=float, required=True); p.add_argument("--to", dest="end", type=float, required=True); p.add_argument("--every", type=int, default=1)
     p = add("render", render); p.add_argument("--draft", action="store_true"); p.add_argument("--workers", type=int, default=2, help="more than 2 can fill the memory of a 16 GB computer")

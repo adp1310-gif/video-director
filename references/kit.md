@@ -26,6 +26,8 @@ my-film/
 | `words my-film 3 5` | what people say in clips 3 and 5 of the scan. Takes minutes, so pick the clips |
 | `clip my-film video.mov --name desk --start 1.2 --seconds 2.5` | frames of the best moment, phone HDR converted |
 | `look my-film desk --box .52,.40,.18` | big stills with a ruler: read positions, test a box, pick the best second (also works on a video file) |
+| `treat my-film desk --look tv` | bake a look into a copy of a clip: `tv`, `screen`, `burn`, `whip-in`, `whip-out`, see `recipes.md` |
+| `graph my-film` | draw the speed graphs of the moves listed in `GRAPHS`, and warn about kinks |
 | `track my-film desk --box .52,.40,.18` | follow a screen or table: centre x, centre y, width as fractions of the frame. Read them off `look`. Then look at the sheet it saves |
 | `plan`, `board` | check the plan, draw the storyboard |
 | `stills my-film 1.5 4` · `strip my-film --from 3 --to 3.8` | look at moments and at motion |
@@ -60,6 +62,8 @@ from `doctor` first.
 |---|---|
 | `seg(t, a, b)` | progress 0–1 between two times. Everything starts here: `x = mix(200, 900, smooth(seg(t, 1, 1.6)))` |
 | `smooth` `ease_out` `ease_in` `settle` `rush` `spring` | the curves, see `craft.md` |
+| `snap` `glide` `late` as `CURVES["snap"]`, `bezier(.16, 1, .3, 1)` | more curves, see `motion.md` |
+| `Flow([(0, 1), (1.2, 1.4), (3, 6)]).at(t)` | one value through many points without stopping |
 | `Speed([(0, .1), (1, 2), (1.4, .1)]).at(t)` | camera from a speed graph: `zoom = 2 ** s.at(t)` |
 | `drift(t, seed, size)` | slow hand-held offset for photos |
 | `with at(c, x, y, scale, turn):` | draw around a point |
@@ -69,6 +73,8 @@ from `doctor` first.
 | `Media(...).spot(t)` | the tracked surface: centre x, centre y, width as fractions |
 | `font("Inter-Bold.ttf", 90)` `fit_size` `wrap` | type |
 | `text(c, "Hello", x, y, f, color, "center", enter=1.2, leave=3, t=t, style="rise", by="word")` | text that arrives and leaves. Styles: `rise`, `type` (`caret=False` hides the caret), `soft`, `none` |
+| `join(c, t, start, seconds, before, after, SIZE, "push")` | from one scene to the next in one move: `push`, `window`, `cover` |
+| `match(c, photo, circle, x, y, R, turn)` | match cut: the round thing in a photo lands exactly here |
 | `PullBack(shots, starts, SIZE)` | picture inside picture |
 
 `c` is a normal skia-python canvas, so anything Skia can do is available. An `overlay(c, t)` function is drawn on top without blur: a name in

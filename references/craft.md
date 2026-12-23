@@ -7,7 +7,7 @@ Contents: motion · camera · joins · text · footage · characters · layout �
 - **Nothing moves at constant speed, nothing snaps.** Travel and camera: slow, fast, slow (`smooth`). Entrances: fast, then a
   long settle (`ease_out`). Exits: slow, then gone (`ease_in`). Overshoot only for things that would really bounce.
 - **One move, one curve.** An entrance followed by a separate slow drift has a kink where they meet, and people feel it as "not
-  smooth". Use a curve that never quite stops (`rush`).
+  smooth". Use a curve that never quite stops (`rush`), or one `Flow` through all the points. `motion.md` has the curves and how to look at them.
 - **Parts don't move together.** Offset letters, layers, eyes, shadow by a few frames so things settle one after another.
 - **Nothing is ever completely still.** A 2–5 % push over the shot, a slow drift on photos, a breath, a blink. Never a wobble or a
   warp: it looks like a fault.
@@ -88,7 +88,8 @@ text moment and the last frame.
 
 - [ ] It's the film they approved. Anything different is on your list to tell them.
 - [ ] The first second works with no context and no sound.
-- [ ] No jump, snap, stop or empty frame at any join. Speed carries through.
+- [ ] No jump, snap, stop or empty frame at any join. Speed carries through, and `graph` shows hills, not kinks.
+- [ ] Loud and quiet take turns. Every effect that's there does something.
 - [ ] Nothing floats: everything touches something or has the right shadow.
 - [ ] Nothing slides on the footage it's stuck to.
 - [ ] No face covered or cropped badly, nothing odd lined up between two pictures.

@@ -7,13 +7,14 @@ picture the film.
 
 `director.py new` puts a filled-in example in the project. Per film: `title`, `idea`, `for`, `where`, `reference`, `keep` (what
 we take from the reference), `size`, `fps`, `seconds`, `voice`, `music`, `effects`, `colours`, `fonts`, `need` (a list), `costs`,
-`approved`. Per shot:
+`approved`, and `message`: what someone will repeat to a friend. Per shot:
 
 | Field | What goes in it |
 |---|---|
 | `n`, `from`, `to` | number, start and end in seconds. Shots touch: no gaps, no overlaps |
 | `name` | two or three words you can both use to talk about it |
 | `see` | what is on screen and what moves, in plain words: who, where, which clip, from where to where |
+| `level` | `quiet` or `loud`, see `motion.md`. A film that's loud all the time isn't loud |
 | `voice`, `say` | the spoken line; `say` is an optional spelling for the voice ("A I" instead of "AI") |
 | `text` | words on screen |
 | `sound` | what we hear besides the voice |
@@ -36,6 +37,7 @@ generated with AI, use `image` with a sketch or an existing still, and mark in `
 Before showing the sheets, look at them yourself:
 
 - Read only the pictures. Is the story there without the text?
+- Read only the words, aloud. Would you say it like that to a friend?
 - Does the first picture make you want the second one?
 - One thing to look at per frame, big enough on a phone. No overlaps, nothing important at the very edge.
 - Do two neighbours look alike? Change one.

@@ -42,6 +42,50 @@ def spring(t, freq=2.6, damp=5.0):
     return 0.0 if t <= 0 else 1 - math.exp(-damp * t) * math.cos(2 * math.pi * freq * t)
 
 
+def bezier(x1, y1, x2, y2):
+    "any curve from a graph editor or cubic-bezier.com, as a function of 0..1"
+    def f(p):
+        if p <= 0 or p >= 1: return clamp(p)
+        lo, hi = 0.0, 1.0
+        for _ in range(40):
+            u = (lo + hi) / 2; x = 3 * u * (1 - u) ** 2 * x1 + 3 * u * u * (1 - u) * x2 + u ** 3
+            if x < p: lo = u
+            else: hi = u
+        return 3 * u * (1 - u) ** 2 * y1 + 3 * u * u * (1 - u) * y2 + u ** 3
+    return f
+
+
+CURVES = {"smooth": smooth, "ease_out": ease_out, "ease_in": ease_in, "settle": settle, "rush": rush,
+          "snap": bezier(.16, 1, .3, 1),            # there almost at once, then a very long landing: titles, cards
+          "glide": bezier(.45, .05, .55, .95),      # softer than smooth: things that travel a short way
+          "late": bezier(.7, 0, .15, 1),            # waits, rushes, lands long: big camera moves, reveals
+          "linear": lambda p: p}                    # only for things without a start or an end: a turning record, a ticker
+
+
+def curve(name): return CURVES[name]
+
+
+class Flow:
+    """One value through many points without stopping at any of them: Flow([(0, 1), (1.2, 1.4), (3, 6)]).at(t).
+    It rests only where two neighbours are equal or the direction turns, and never overshoots a point. start and end = speed there."""
+
+    def __init__(self, keys, start=0.0, end=0.0):
+        self.t, self.v = [k[0] for k in keys], [k[1] for k in keys]; n = len(keys)
+        h = [self.t[i + 1] - self.t[i] for i in range(n - 1)]; d = [(self.v[i + 1] - self.v[i]) / h[i] for i in range(n - 1)]; self.m = [start] + [0.0] * (n - 2) + [end]; self.soft = min(h) * .22
+        for i in range(1, n - 1):
+            if d[i - 1] * d[i] > 0: a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]; self.m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+
+    def at(self, t):
+        w = max(0, min(self.soft, t - self.t[0], self.t[-1] - t)); return sum(k * self._at(t + w * x) for x, k in ((-1, .1), (-.5, .2), (0, .4), (.5, .2), (1, .1)))      # rounds the corners of the speed graph too
+
+    def _at(self, t):
+        T, V, M = self.t, self.v, self.m
+        if t <= T[0]: return V[0] + M[0] * (t - T[0])
+        if t >= T[-1]: return V[-1] + M[-1] * (t - T[-1])
+        i = max(k for k in range(len(T) - 1) if T[k] <= t); h = T[i + 1] - T[i]; p = (t - T[i]) / h
+        return (1 + 2 * p) * (1 - p) ** 2 * V[i] + p * (1 - p) ** 2 * h * M[i] + p * p * (3 - 2 * p) * V[i + 1] + p * p * (p - 1) * h * M[i + 1]
+
+
 def drift(t, seed=0, size=1.0):
     "slow, never repeating hand-held offset (x, y), about -size..size. Keeps still pictures alive"
     a, b = seed * 1.7 + 1, seed * 2.9 + 2
@@ -182,6 +226,39 @@ class Media:
         x, y, q = self.spot(t); im = self.image(t); k = max(w / im.width(), h / im.height()); iw, ih = im.width() * k, im.height() * k
         ox, oy = clamp(w / 2 - self.focus[0] * iw, w - iw, 0), clamp(h / 2 - self.focus[1] * ih, h - ih, 0)
         return (ox + x * iw) / w, (oy + y * ih) / h, q * iw / w
+
+
+def match(c, m, circle, x, y, R, turn=0.0, t=0.0, a=1.0, only=True):
+    """Match cut: draws a photo or clip so that the round thing in it lands exactly on x, y with radius R, turned by `turn` degrees.
+    circle = (centre x, centre y, radius) of the thing as fractions of the picture's WIDTH, read off with `director.py look`.
+    only=True keeps just the round thing. Swap pictures while x, y, R and turn carry on smoothly, and the eye sees one object changing."""
+    if m.missing: im = None; iw = 1.0
+    else: im = m.image(t); iw = im.width()
+    cx, cy, r = (v * iw for v in circle); k = R / r; c.save(); c.translate(x, y)
+    if only: o = skia.Path(); o.addCircle(0, 0, R); c.clipPath(o, True)
+    c.rotate(turn); c.scale(k, k); c.translate(-cx, -cy); s = k * math.hypot(c.getTotalMatrix().getScaleX(), c.getTotalMatrix().getSkewY()) / k
+    if im is None: c.drawPaint(paint("#6b7a88", a))
+    else: c.drawImage(im, 0, 0, _UP if s > 1.02 else _DN, skia.Paint(AntiAlias=True, Alphaf=clamp(a)))
+    c.restore()
+
+
+def join(c, t, start, seconds, before, after, size, kind="push", way=(1, 0), window=None, radius=0, color="#111111", ease=None):
+    """From one scene to the next in a single move. before(c) and after(c) draw the two scenes; both keep playing while it happens.
+    push    the camera slides over to the next scene; way = where it goes, (1, 0) right, (0, 1) down. A quarter of a second makes it a whip
+    window  the camera flies into window=(x, y, w, h) of the first scene, where the next one is already playing (a screen, a door, a letter)
+    cover   a colour sweeps across, and the next scene is under it when it leaves the same way"""
+    W, H = size; p = seg(t, start, start + seconds)
+    if p <= 0: return before(c)
+    if p >= 1: return after(c)
+    q = (ease or (CURVES["late"] if kind == "window" else smooth))(p); dx, dy = way
+    if kind == "push":
+        for f, k in ((before, -q), (after, 1 - q)): c.save(); c.translate(dx * W * k, dy * H * k); c.clipRect(rect(0, 0, W, H)); f(c); c.restore()
+    elif kind == "window":
+        x, y, w, h = window; r = W / H; w, h = (w, w / r) if w / h > r else (h * r, h); x, y = window[0] + (window[2] - w) / 2, window[1] + (window[3] - h) / 2     # same shape as the film
+        k = (W / w) ** q; f = (k - 1) / (W / w - 1); c.save(); c.scale(k, k); c.translate(-x * f * W / w / k, -y * f * W / w / k); before(c)
+        c.clipRRect(skia.RRect.MakeRectXY(rect(x, y, w, h), radius * (1 - q), radius * (1 - q)), True); c.translate(x, y); c.scale(w / W, w / W); after(c); c.restore()
+    else:
+        (before if q < .5 else after)(c); s = 1.25 * (2 * q - 1); c.save(); c.translate(dx * W * s, dy * H * s); c.drawRect(rect(-.125 * W, -.125 * H, 1.25 * W, 1.25 * H), paint(color)); c.restore()
 
 
 # ------------------------------------------------------------------ text

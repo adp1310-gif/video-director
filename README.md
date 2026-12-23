@@ -6,15 +6,28 @@ say yes.**
 A skill for Claude (and any agent that reads `SKILL.md` skills) for making motion graphics and edited videos without
 knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, a website, or only an idea.
 
-| | |
-|---|---|
-| ![Every picture is inside a bigger one](media/picture-in-picture.gif) | ![A character lets us into the clips](media/character.gif) |
+## Made this way
 
-*These come with the skill as starting points. Your clips go where the little drawings are.*
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/picture-in-picture.mp4"><img src="media/picture-in-picture.webp" width="440" alt="Picture in picture: Every clip is playing on a screen inside the next one, and the last wall of clips becomes the logo"></a><br><b>Picture in picture</b><br>Every clip is playing on a screen inside the next one, and the last wall of clips becomes the logo. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/picture-in-picture.mp4">Watch it all</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/san-francisco-to-pune.mp4"><img src="media/san-francisco-to-pune.webp" width="440" alt="San Francisco to Pune: A bridge, an old TV, the first web pages of famous companies, and then: right here"></a><br><b>San Francisco to Pune</b><br>A bridge, an old TV, the first web pages of famous companies, and then: right here. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/san-francisco-to-pune.mp4">Watch it all</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/match-cuts.mp4"><img src="media/match-cuts.webp" width="440" alt="Match cuts: The same shape in the same place, from plates to planets to an eye to a logo"></a><br><b>Match cuts</b><br>The same shape in the same place, from plates to planets to an eye to a logo. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/match-cuts.mp4">Watch it all</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/builders.mp4"><img src="media/builders.webp" width="440" alt="The builders: A hundred years of builders in seven seconds, cut to the beat"></a><br><b>The builders</b><br>A hundred years of builders in seven seconds, cut to the beat. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/builders.mp4">Watch it all</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/breach-city-launch.mp4"><img src="media/breach-city-launch.webp" width="440" alt="Building is fun: A launch film out of words, app screens and logos"></a><br><b>Building is fun</b><br>A launch film out of words, app screens and logos. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/breach-city-launch.mp4">Watch it all</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/leave-balance.mp4"><img src="media/leave-balance.webp" width="440" alt="Leave Balance: An intern changes one number and finds out where the CEO is"></a><br><b>Leave Balance</b><br>An intern changes one number and finds out where the CEO is. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/leave-balance.mp4">Watch it all</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/multi-agent-mode.mp4"><img src="media/multi-agent-mode.webp" width="440" alt="Multi-Agent Mode: Running fifteen coding agents, told with old footage"></a><br><b>Multi-Agent Mode</b><br>Running fifteen coding agents, told with old footage. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/multi-agent-mode.mp4">Watch it all</a></td>
+</tr>
+</table>
 
-![A line, a phone in real 3D, a number and a name](media/product.gif)
-
-*The third one: words, a product in real 3D and a chart, drawn with [HyperFrames](https://github.com/heygen-com/hyperframes) and Three.js.*
+*Films by [@wtfaryann](https://x.com/wtfaryann), made by talking to Claude, and cut and animated in code. This skill is that way of working, packaged for
+everyone. They are shown without sound because most of the songs can't be shared here. Some of them cut very fast and flash.*
 
 ## How it goes
 
@@ -22,18 +35,16 @@ knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, 
    questions at a time, and "you decide" is always a good answer.
 2. **It studies your reference.** Cuts, rhythm, colours, moves and sound, measured and looked at frame by frame.
 3. **You choose:** follow that video closely with your own content, or tell your own story in its style. No idea yet? You get three.
-4. **Script, voice, music.** It tells you honestly whether a script works. Voice from ElevenLabs, your own recording, or a free
+4. **Script, voice, music.** First how to package the message, then the words, written the way people talk. It tells you honestly whether a script works. Voice from ElevenLabs, your own recording, or a free
    voice on your computer. Sound effects are real recordings.
 5. **You see everything first:** a second-by-second plan and storyboard sheets. Change what you like. This is where you save
    time and tokens.
-6. **Then it builds, checks and hands over** the finished film.
-
-![A storyboard sheet the skill makes before anything is rendered](media/storyboard.jpg)
+6. **Then it builds, checks and hands over** the finished film: every layer on its own speed graph, every scene growing into the next one.
 
 ## Install
 
 ```bash
-git clone https://github.com/adp1310-gif/video-director ~/.claude/skills/video-director
+git clone --depth 1 https://github.com/adp1310-gif/video-director ~/.claude/skills/video-director
 ```
 
 You need [ffmpeg](https://ffmpeg.org) and [uv](https://docs.astral.sh/uv/). With uv, everything else is fetched when it's needed. Without
@@ -70,12 +81,13 @@ money or credits; it tells you the price and asks before using them.
 | Path | What it is |
 |---|---|
 | `SKILL.md` | the workflow |
-| `references/` | the questions, story and script, planning, craft, recipes, voice and sound, AI shots, the engines, the tools |
+| `references/` | the questions, story and script, planning, craft, motion and transitions, recipes, voice and sound, AI shots, the engines, the tools |
 | `scripts/director.py` | clips in, tracking, storyboards, rendering, checks |
 | `scripts/sound.py` | voices, tempo, free recorded effects, the mix |
 | `scripts/breakdown.py` | measures a reference video (from [Video Breakdown](https://github.com/adp1310-gif/video-breakdown)) |
-| `scripts/kit.py` | the drawing kit: easing, camera, type, footage, motion blur |
-| `templates/` | three films to start from |
+| `scripts/kit.py` | the drawing kit: speed graphs, camera, type, footage, match cuts, transitions, motion blur |
+| `scripts/looks.py` | old TV, filmed screen, burnt film, whips |
+| `templates/` | simple working files Claude starts from, so it never begins with an empty page |
 
 ## Good to know
 
@@ -83,6 +95,12 @@ money or credits; it tells you the price and asks before using them.
 - Popular songs can get a post muted or taken down, even if the reference used one.
 - Claude can't hear. It measures the sound and tells you which moments to listen to yourself.
 - Built and tested on a Mac. It should work on Linux and Windows, but nobody has checked yet: please open an issue if something breaks.
+
+## Credits for the films
+
+San Francisco to Pune: photos by Intel Free Press and Barry Lewis (CC BY 2.0, via Wikimedia Commons), space images by NASA, stock clips from Pexels. Match cuts, The builders and
+Multi-Agent Mode use public domain and CC0 pictures and films, many from NASA and Wikimedia Commons. The drawings in Leave Balance and one photo in Building is fun were made with
+ChatGPT and animated in code. Names and logos belong to their owners. The films themselves are not part of the MIT licence.
 
 ## Licence
 
