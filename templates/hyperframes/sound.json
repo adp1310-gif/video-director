@@ -1,0 +1,11 @@
+{
+ "seconds": 10.6,
+ "loudness": -14,
+ "music": {"file": "sound/music.mp3", "from": 0.0, "gain": -6, "duck": 9, "fade_out": 0.5},
+ "voice": [],
+ "effects": [
+  {"at": 0.42, "find": "soft tap", "gain": -14, "why": "the dot lands"},
+  {"at": 0.76, "find": "soft tap", "gain": -20, "rate": 1.2, "why": "the small bounce"},
+  {"at": 5.20, "find": "low slow whoosh", "gain": -16, "rate": 0.8, "why": "into the screen"}
+ ]
+}

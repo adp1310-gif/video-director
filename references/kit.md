@@ -1,6 +1,7 @@
 # The tools
 
 Everything runs on the person's computer: ffmpeg, Python, and `kit.py`, a small drawing library on top of Skia (the engine Chrome draws with).
+This page is about films with a `film.py`. The commands also work for HyperFrames films with an `index.html`; see `engines.md`.
 
 ## The project
 
@@ -20,7 +21,7 @@ my-film/
 | Command | Use it for |
 |---|---|
 | `doctor` | first, on a new computer |
-| `new my-film --template starter` | start (`picture-in-picture` is the other one) |
+| `new my-film --template starter` | start (also `picture-in-picture` and `hyperframes`) |
 | `scan my-film <folder>` | contact sheets of all their clips and photos, with dates |
 | `words my-film 3 5` | what people say in clips 3 and 5 of the scan. Takes minutes, so pick the clips |
 | `clip my-film video.mov --name desk --start 1.2 --seconds 2.5` | frames of the best moment, phone HDR converted |
@@ -37,7 +38,7 @@ my-film/
 `sound.py` has `voices`, `voice`, `beats`, `find`, `get`, `mix` (see `voice-and-sound.md`). Mix before the final render, or render again
 afterwards: finished parts are reused, so joining in new sound takes seconds.
 
-**Other shapes:** `director.py new my-film --size 1080x1920` (reels, shorts) or `1080x1080`. Both templates arrange themselves for the
+**Other shapes:** `director.py new my-film --size 1080x1920` (reels, shorts) or `1080x1080`. All templates arrange themselves for the
 shape. For your own scenes, place things for the new frame; don't crop the wide one. Wide clips lose most of their sides in a tall
 film, so set `Media("media/x", focus=(.7, .5))` to the point that has to stay in view, and extract 4K clips with `clip --width 3400` so they
 stay sharp.
@@ -74,5 +75,4 @@ from `doctor` first.
 the corner, captions.
 
 Put the settings (names, colours, times, clips) at the top and give each scene its own function. Let scenes overlap in time, so one
-can grow out of the other. If the person has another animation tool they like (After Effects, Remotion, HyperFrames, Blender), the
-questions, plan and checks work the same way; build in that instead.
+can grow out of the other.

@@ -29,7 +29,7 @@ drift apart. The picture-in-picture template does this for you.
 
 ## Drawing the boards
 
-`director.py board` draws each shot with the film's own `scene()`. So write a first, rough `film.py`: right clips, right
+`director.py board` draws each shot with the film's own code (`scene()` in `film.py`, or the page in a HyperFrames film). So write a first, rough `film.py`: right clips, right
 positions, right words and colours; motion can be simple. Missing clips draw as labelled placeholders. For shots that will be
 generated with AI, use `image` with a sketch or an existing still, and mark in `see` that it's a stand-in.
 

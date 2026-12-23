@@ -6,7 +6,7 @@
 """Everything between "I have an idea" and a finished film, run on your own computer.
 
   director.py doctor                                       what is installed, what is missing
-  director.py new    <film-folder> [--template starter|picture-in-picture]
+  director.py new    <film-folder> [--template starter|picture-in-picture|hyperframes]
   director.py scan   <film-folder> <files or folders...>    look through the person's clips and photos: contact sheets + list
   director.py clip   <film-folder> <video> --name N --start S --seconds S    pull a clip out as frames, ready to draw
   director.py words  <film-folder> [clip numbers]           what people say in the clips (needs whisper; a few minutes)
@@ -19,6 +19,9 @@
   director.py compare <film-folder> <reference video> --pairs 1.2=3.4,...   reference above, ours below
   director.py render <film-folder> [--draft]                the film (draft = small, fast, no blur, allowed before approval)
   director.py check  <film-folder>                          measure the finished file
+
+Two engines. A film with a film.py is drawn by kit.py (Skia). A film with an index.html is drawn by HyperFrames (HTML, GSAP,
+Three.js, canvas, Lottie in a headless Chrome; needs Node 22). Plan, boards, approval, sound and checks are the same for both.
 
 Run it with `uv run director.py ...` (fetches the Python packages by itself) or python3 if they are installed.
 """
@@ -62,9 +65,47 @@ def fnt(size, bold=False):
     return ImageFont.load_default()
 
 
+HF = os.environ.get("HYPERFRAMES_CLI", "hyperframes@0.9.102")        # the release this was tested with; set the variable to use another one
+
+
+def hf(*args, stop=True):
+    npx = shutil.which("npx")
+    if not npx: sys.exit("this film is drawn with HyperFrames, which needs Node.js 22 or newer: https://nodejs.org")
+    env = {"HYPERFRAMES_NO_TELEMETRY": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1", "HYPERFRAMES_SKIP_SKILLS": "1", **os.environ}      # no usage reports unless the person sets this to 0
+    r = subprocess.run([npx, "--yes", HF, *map(str, args)], capture_output=True, text=True, env=env, encoding="utf-8", errors="replace")
+    if r.returncode and stop: sys.exit(f"hyperframes {args[0]} failed:\n{(r.stderr + r.stdout)[-1500:]}")
+    return r
+
+
+class Html:
+    "a film written for HyperFrames: index.html. Frames are asked for in one go, because starting the browser is the slow part"
+
+    def __init__(self, f):
+        s = open(os.path.join(f, "index.html"), encoding="utf-8").read(); root = next((m for m in re.findall(r"<div[^>]*data-composition-id[^>]*>", s)), "")
+        g = lambda k: float(re.search(rf'data-{k}="([\d.]+)"', root)[1])
+        try: self.SIZE, self.DUR = (int(g("width")), int(g("height"))), g("duration")
+        except TypeError: sys.exit("the first <div data-composition-id> in index.html needs data-width, data-height and data-duration")
+        self.f, self.FPS, self.got = f, read_plan(f).get("fps", 30), {}
+
+    def shoot(self, times):
+        T = sorted({min(round(t, 3), round(self.DUR - .001, 3)) for t in times} - set(self.got)); d = os.path.join(self.f, "sheets", ".frames")
+        if not T: return
+        shutil.rmtree(d, ignore_errors=True); hf("snapshot", self.f, "--at", ",".join(f"{t:g}" for t in T), "--output", d, "--keep", "--no-end")
+        for t in T:
+            p = os.path.join(d, f"at-{t:g}s.png")
+            if not os.path.exists(p): sys.exit(f"HyperFrames gave no picture for {t:g} s; it made {sorted(os.listdir(d))[:8]}")
+            self.got[t] = Image.open(p).convert("RGB").copy()
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def prepare(film, times):
+    if isinstance(film, Html): film.shoot(times)
+
+
 def load(folder):
     f = os.path.abspath(folder)
-    if not os.path.exists(os.path.join(f, "film.py")): sys.exit(f"no film.py in {f}. Start one with: director.py new {folder}")
+    if os.path.exists(os.path.join(f, "index.html")) and not os.path.exists(os.path.join(f, "film.py")): return f, Html(f), None
+    if not os.path.exists(os.path.join(f, "film.py")): sys.exit(f"no film.py or index.html in {f}. Start one with: director.py new {folder}")
     os.environ["FILM_DIR"] = f; sys.path[:0] = [HERE, f]
     spec = importlib.util.spec_from_file_location("film", os.path.join(f, "film.py")); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     import kit
@@ -72,6 +113,8 @@ def load(folder):
 
 
 def picture(kit, film, t, scale, blur=False):
+    if isinstance(film, Html):
+        film.shoot([t]); im = film.got[min(round(t, 3), round(film.DUR - .001, 3))]; return im.resize((round(film.SIZE[0] * scale), round(film.SIZE[1] * scale)), Image.LANCZOS)
     im = kit.frame(film, t, scale, blur); return Image.fromarray(im.toarray(colorType=kit.skia.kRGBA_8888_ColorType)).convert("RGB")
 
 
@@ -86,6 +129,7 @@ def doctor(a):
     line(shutil.which("uv"), "uv", "handy: runs these tools without installing Python packages", "https://docs.astral.sh/uv/")
     for m, why in (("numpy", ""), ("PIL", ""), ("cv2", ""), ("skia", "")):
         got = importlib.util.find_spec(m) is not None; ok &= got; line(got, f"python: {m}", "needed", "use `uv run`, or pip install numpy pillow opencv-python-headless skia-python")
+    v = run(["node", "-v"]).stdout.strip() if shutil.which("node") and shutil.which("npx") else ""; line(v and int(re.sub(r"\D.*", "", v[1:]) or 0) >= 22, f"node {v or '22+'}", "only for films drawn with HyperFrames: 3D, app screens, charts, web pages", "https://nodejs.org, version 22 or newer. HyperFrames and its browser are fetched the first time, a few hundred MB")
     line(shutil.which("yt-dlp") or shutil.which("uv"), "yt-dlp", "only to study a reference from a link", "pip install yt-dlp, or send the file instead")
     line(shutil.which("whisper"), "whisper", "only for transcripts", "pip install openai-whisper")
     line(os.environ.get("ELEVENLABS_API_KEY"), "ElevenLabs key", "optional: the free local voice works without it", "set ELEVENLABS_API_KEY in your own terminal; never paste it in the chat")
@@ -93,21 +137,23 @@ def doctor(a):
 
 
 def new(a):
-    f = os.path.abspath(a.folder); src = os.path.join(HERE, "..", "templates", a.template)
-    norm = lambda p: re.sub(r"\(\d+, \d+\), 60|\"size\": \[[^\]]*\]", "SIZE", open(p, encoding="utf-8").read(), count=1)   # a chosen shape is not "worked on"
-    same = lambda x, y: os.path.exists(x) and os.path.exists(y) and norm(x) == norm(y); TD = os.path.join(HERE, "..", "templates")
-    if os.path.exists(os.path.join(f, "film.py")):                          # an untouched template may be swapped for another one
-        if not any(all(same(os.path.join(f, n), os.path.join(TD, t, n)) for n in ("film.py", "plan.json", "sound.json")) for t in os.listdir(TD)): sys.exit("there is already a film here that has been worked on; nothing was changed")
-        old = re.search(r"\((\d+), (\d+)\), 60", open(os.path.join(f, "film.py"), encoding="utf-8").read()); a.size = a.size or (old and f"{old[1]}x{old[2]}")     # keep the shape they chose
-        for n in ("film.py", "plan.json", "sound.json"): os.remove(os.path.join(f, n))
-    os.makedirs(f, exist_ok=True)
-    for n in os.listdir(src):
-        if n[0] not in "._" and not os.path.exists(os.path.join(f, n)): shutil.copy(os.path.join(src, n), f)
+    f = os.path.abspath(a.folder); TD = os.path.join(HERE, "..", "templates"); rd = lambda p: open(p, encoding="utf-8").read()
+    files = lambda t: sorted(os.path.relpath(os.path.join(d, n), os.path.join(TD, t)) for d, _, ns in os.walk(os.path.join(TD, t)) for n in ns if n[0] not in "._" and "__" not in d)
+    SHAPE = (r"\(\d+, \d+\), 60", r'"size": \[[^\]]*\]', r'data-width="\d+" data-height="\d+"', r"width=\d+, height=\d+")
+    norm = lambda p: re.sub("|".join(SHAPE), "SIZE", rd(p)); same = lambda x, y: os.path.exists(x) and norm(x) == norm(y)                    # a chosen shape is not "worked on"
+    if any(os.path.exists(os.path.join(f, n)) for n in ("film.py", "index.html")):          # an untouched template may be swapped for another one
+        old = next((t for t in os.listdir(TD) if t[0] != "." and all(same(os.path.join(f, n), os.path.join(TD, t, n)) for n in files(t))), None)
+        if not old: sys.exit("there is already a film here that has been worked on; nothing was changed")
+        a.size = a.size or "x".join(map(str, read_plan(f)["size"]))                         # keep the shape they chose
+        for n in files(old): os.remove(os.path.join(f, n))
+    w, h = [int(x) for x in a.size.lower().split("x")] if a.size else (1920, 1080)
+    for n in files(a.template):
+        p = os.path.join(f, n); os.makedirs(os.path.dirname(p), exist_ok=True)
+        if os.path.exists(p): continue
+        s = rd(os.path.join(TD, a.template, n))
+        for r, b in zip(SHAPE, (f"({w}, {h}), 60", f'"size": [{w}, {h}]', f'data-width="{w}" data-height="{h}"', f"width={w}, height={h}")): s = re.sub(r, b, s)
+        open(p, "w", encoding="utf-8").write(s)
     for d in ("media", "sound", "sheets", "out"): os.makedirs(os.path.join(f, d), exist_ok=True)
-    if a.size:
-        w, h = [int(x) for x in a.size.lower().split("x")]
-        for n, r, b in (("film.py", r"\(\d+, \d+\), 60", f"({w}, {h}), 60"), ("plan.json", r'"size": \[[^\]]*\]', f'"size": [{w}, {h}]')):
-            p = os.path.join(f, n); s = open(p, encoding="utf-8").read(); open(p, "w", encoding="utf-8").write(re.sub(r, b, s, count=1))
     print("made", f, sorted(os.listdir(f)))
 
 
@@ -198,6 +244,8 @@ def clip(a):
         must(["ffmpeg", "-v", "error", "-ss", a.start, "-i", a.video, "-vf", f"{tm}fps={a.fps},scale='min({a.width},iw)':-2:flags=lanczos", "-frames:v", n, "-q:v", 2, "-start_number", 0, os.path.join(o, "%03d.jpg")])
         if m["hdr"]: print("HDR clip converted with a general recipe: compare the colours with the original")
     print(f"{sum(os.path.getsize(os.path.join(o, x)) for x in os.listdir(o)) / 1e6:.0f} MB,", len(os.listdir(o)), "frames in", os.path.relpath(o, f), "· use it as Media('media/%s')" % a.name)
+    if os.path.exists(os.path.join(f, "index.html")):                          # a browser plays a file, not a folder
+        must(["ffmpeg", "-v", "error", "-y", "-framerate", a.fps, "-i", os.path.join(o, "%03d.jpg"), "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "14", "-g", "10", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", o + ".mp4"]); print(f'in index.html: <video class="clip" src="media/{a.name}.mp4" muted data-start="0" data-duration="{a.seconds:g}">. The folder of frames is only needed for `track`')
 
 
 def look(a):
@@ -215,7 +263,7 @@ def look(a):
 
 
 def compare(a):
-    f, film, kit = load(a.folder); R = []
+    f, film, kit = load(a.folder); R = []; prepare(film, [float(p.split("=")[1]) for p in a.pairs.split(",")])
     for r, o in (p.split("=") for p in a.pairs.split(",")):
         x = grab(a.reference, float(r), 520); y = np.array(picture(kit, film, float(o), 520 / film.SIZE[0], True))[..., ::-1]; h = max(x.shape[0], y.shape[0]); pad = lambda im: cv2.copyMakeBorder(im, 0, h - im.shape[0], 0, 520 - im.shape[1], cv2.BORDER_CONSTANT)
         x, y = pad(x), pad(np.ascontiguousarray(y)); [cv2.putText(im, s, (8, 22), 0, .6, (0, 255, 255), 2, cv2.LINE_AA) for im, s in ((x, f"reference {r}s"), (y, f"ours {o}s"))]; R.append(np.vstack([x, y]))
@@ -280,6 +328,7 @@ def plan(a):
     f = os.path.abspath(a.folder); P = read_plan(f)
     if a.times:
         _, film, _ = load(f); K = getattr(film, "MARKS", None)
+        if isinstance(film, Html): sys.exit("--times reads a film.py. For a HyperFrames film, copy each scene's data-start and data-duration into plan.json")
         if not K: sys.exit("film.py has no MARKS = [(from, to, best moment), ...]")
         if len(K) != len(P["shots"]): sys.exit(f"film.py has {len(K)} shots, plan.json has {len(P['shots'])}: add or remove shots first")
         for s, (x, y, m) in zip(P["shots"], K): s["from"], s["to"], s["show"] = x, y, list(m) if isinstance(m, (list, tuple)) else [m]
@@ -299,11 +348,12 @@ def plan(a):
 
 def board(a):
     f = os.path.abspath(a.folder); P = read_plan(f); film = kit = None
-    if os.path.exists(os.path.join(f, "film.py")): _, film, kit = load(f)
+    if any(os.path.exists(os.path.join(f, n)) for n in ("film.py", "index.html")): _, film, kit = load(f)
+    mid = lambda s: s.get("show") or [s["from"] + (s["to"] - s["from"]) * .62]; prepare(film, [t for s in P["shots"] if not s.get("image") for t in mid(s)])
     W, H = P["size"]; tall = H > W; cols = 4 if tall else 3; cw = 400 if tall else 520; ph = round(cw * H / W); per = cols * (2 if tall else 3); pad = 22; cells = []
     b, n = fnt(17, True), fnt(15); wrap = lambda s, w: textwrap.wrap(s, w)
     for s in P["shots"]:
-        for k, t in enumerate(s.get("show") or [s["from"] + (s["to"] - s["from"]) * .62]):
+        for k, t in enumerate(mid(s)):
             if s.get("image"):
                 im = Image.open(os.path.join(f, s["image"])).convert("RGB"); z = max(cw / im.width, ph / im.height); im = im.resize((math.ceil(im.width * z), math.ceil(im.height * z))); x, y = (im.width - cw) // 2, (im.height - ph) // 2; im = im.crop((x, y, x + cw, y + ph))
             elif film: im = picture(kit, film, t, cw / W).resize((cw, ph))
@@ -328,12 +378,13 @@ def board(a):
 
 
 def stills(a):
-    f, film, kit = load(a.folder); os.makedirs(os.path.join(f, "sheets"), exist_ok=True)
+    f, film, kit = load(a.folder); os.makedirs(os.path.join(f, "sheets"), exist_ok=True); prepare(film, a.at)
     for t in a.at: o = os.path.join(f, "sheets", f"still_{t:06.2f}.png"); picture(kit, film, t, a.scale, True).save(o); print(o)
 
 
 def strip(a):
     f, film, kit = load(a.folder); a0, b0 = round(a.start * film.FPS), round(a.end * film.FPS); F = list(range(a0, b0 + 1, a.every))[:96]; W, H = film.SIZE; cols = 6 if W > H else 10; cw = 1600 // cols; ph = round(cw * H / W); S = Image.new("RGB", (cols * cw, math.ceil(len(F) / cols) * (ph + 18)), "#202020"); d = ImageDraw.Draw(S)
+    prepare(film, [k / film.FPS for k in F])
     for i, k in enumerate(F): x, y = i % cols * cw, i // cols * (ph + 18); S.paste(picture(kit, film, k / film.FPS, cw / W, True).resize((cw, ph)), (x, y + 18)); d.text((x + 4, y + 2), f"{k / film.FPS:.2f}s  frame {k}", "#ffe14d", fnt(12, True))
     o = os.path.join(f, "sheets", f"strip_{a.start:.2f}_{a.end:.2f}.jpg"); S.save(o, quality=88); print(o, len(F), "frames")
 
@@ -363,10 +414,37 @@ def part(a):
     os.replace(tmp, a.out)
 
 
+def render_html(a, f, film):
+    if a.redo: sys.exit("--redo is for films with a film.py. A HyperFrames film is drawn whole; use render --draft while you are changing things")
+    if shutil.disk_usage(f).free < film.DUR * 2.5e7 + 1e9: sys.exit("not enough free disk to render safely")
+    bad = [x for x in findings(f) if x[0] == "error"]
+    if bad and not a.draft: sys.exit("HyperFrames found mistakes to fix first:\n" + "\n".join("FIX: " + x[1] for x in bad[:12]))
+    o = os.path.join(f, "out", "draft.mp4" if a.draft else "film.mp4"); tmp = o[:-4] + ".picture.mp4"; snd = os.path.join(f, "sound", "mix.wav"); t0 = time.time()
+    print("HyperFrames is drawing the film", flush=True)
+    hf("render", f, "--output", tmp, "--quality", "draft" if a.draft else "delivery", "--fps", min(30, film.FPS) if a.draft else film.FPS, "--workers", max(1, min(2, a.workers)), "--quiet", *(["--page-motion-blur", "off"] if a.draft else ["--no-best-effort"]))
+    if os.path.exists(snd): must(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", snd, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-t", film.DUR, "-movflags", "+faststart", o]); os.remove(tmp)
+    else: os.replace(tmp, o)
+    print("wrote", o, "with sound/mix.wav" if os.path.exists(snd) else "(no sound/mix.wav yet)", f"{time.time() - t0:.0f}s")
+
+
+def findings(f):
+    "what `hyperframes check` says: [(error|warning, text)]"
+    r = hf("check", f, "--json", stop=False); out = []
+    try: j = json.loads(r.stdout[r.stdout.index("{"):])
+    except ValueError: return [("error", "hyperframes check gave no report: " + (r.stderr + r.stdout)[-400:])]
+    def walk(x):
+        if isinstance(x, dict):
+            if x.get("severity") in ("error", "warning") and x.get("message"): out.append((x["severity"], " ".join(str(x[k]) for k in ("selector", "message", "fixHint") if x.get(k))))
+            else: [walk(v) for v in x.values()]
+        elif isinstance(x, list): [walk(v) for v in x]
+    walk(j); return list(dict.fromkeys(out))
+
+
 def render(a):
     f, film, kit = load(a.folder); P = read_plan(f); draft = a.draft
     if not draft and not P.get("approved"):
         sys.exit("The plan hasn't been approved. Show the person PLAN.md and the board sheets, and when they say yes put their words and the date in plan.json as \"approved\". For a motion check now, use --draft.")
+    if isinstance(film, Html): return render_html(a, f, film)
     fps = min(30, film.FPS) if draft else film.FPS; scale = 640 / max(film.SIZE) if draft else 1; N = int(round(film.DUR * fps)); step = int(fps * 2); R = [(i, min(N, i + step)) for i in range(0, N, step)]; h = print_hash(f)
     d = os.path.join(f, "out", "draft_parts" if draft else "parts"); os.makedirs(d, exist_ok=True); stamp = os.path.join(d, "made_from.txt"); old = open(stamp).read() if os.path.exists(stamp) else h
     keep = lambda r: old == h or (a.redo is not None and not any(r[0] / fps < y and r[1] / fps > x for x, y in a.redo)); names = {r: os.path.join(d, f"{r[0]:06d}_{r[1]:06d}.mp4") for r in R}
@@ -402,6 +480,7 @@ def check(a):
         if still == int(fps * .8): bad.append(f"picture completely frozen around {(i - still / 2) / fps:.1f} s")
     dark = [i / fps for i in range(n) if A[i].std() < 1.5]
     if dark: bad.append(f"{len(dark)} frames of one flat colour, {dark[0]:.2f} to {dark[-1]:.2f} s (fine if it's a planned plain card)")
+    if os.path.exists(os.path.join(f, "index.html")): bad += [f"HyperFrames {k}: {x}" for k, x in findings(f)[:12]]
     if m["sound"]:
         e = run(["ffmpeg", "-hide_banner", "-i", o, "-af", "ebur128=peak=true", "-f", "null", "-"]).stderr; I = float(re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", e)[-1]); pk = float(re.findall(r"Peak:\s+(-?[\d.]+|-inf)", e)[-1]); print(f"loudness {I} LUFS, true peak {pk} dB")
         if not -16.5 < I < -12: bad.append(f"loudness {I} LUFS; -14 suits social posts")

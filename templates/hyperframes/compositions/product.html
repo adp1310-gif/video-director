@@ -1,0 +1,70 @@
+<template>
+  <style>
+    #product-bg { position: absolute; inset: 0; background: var(--accent); }
+    #product-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #product-type { position: absolute; left: 9cqw; top: 50%; transform: translateY(-50%); font-size: min(15cqmin, 13cqw); color: var(--white); }
+    @container (max-aspect-ratio: 1/1) { #product-type { top: 15cqh; } }
+  </style>
+  <div id="root" class="stage" data-composition-id="product" data-width="1920" data-height="1080" data-duration="3.4">
+    <div id="product-bg"></div>
+    <canvas id="product-canvas"></canvas>
+    <div id="product-type">
+      <div class="line"><span class="w">Show</span> <span class="w">it</span></div>
+      <div class="line"><span class="w">for</span> <span class="w">real</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#product-type .w", { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.07 }, 0.35);
+      tl.to("#product-type .w", { yPercent: -118, duration: 0.45, ease: "power3.in", stagger: 0.04 }, 1.85);
+      window.__timelines["product"] = tl;
+    })();
+  </script>
+  <script type="module">
+    // Real 3D with Three.js. Everything is worked out from the time alone, so any frame can be drawn on its own.
+    import * as THREE from "three";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    const START = 2.6, LONG = 3.4;                       // where this scene sits in the film (same numbers as in index.html)
+    const canvas = document.getElementById("product-canvas"), box = document.querySelector("#product-bg").getBoundingClientRect(), W = box.width, H = box.height, wide = W > H;
+    const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), PAPER = css("--paper"), INK = css("--ink"), ACCENT = css("--accent");
+    const clamp = (x) => Math.max(0, Math.min(1, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, p) => a + (b - a) * p;
+    const smooth = (p) => p * p * p * (p * (6 * p - 15) + 10), out = (p) => 1 - Math.pow(1 - p, 4);
+
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(W, H, false); r.toneMapping = THREE.NeutralToneMapping;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, W / H, 0.02, 60);
+    scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+    const key = new THREE.DirectionalLight("#ffffff", 2.4); key.position.set(-3, 4, 5); scene.add(key);
+
+    // The product: a phone. Swap in your own model with GLTFLoader, or put a screenshot on the screen.
+    const slab = (w, h, q) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + q, y); s.lineTo(x + w - q, y); s.absarc(x + w - q, y + q, q, -Math.PI / 2, 0); s.lineTo(x + w, y + h - q); s.absarc(x + w - q, y + h - q, q, 0, Math.PI / 2); s.lineTo(x + q, y + h); s.absarc(x + q, y + h - q, q, Math.PI / 2, Math.PI); s.lineTo(x, y + q); s.absarc(x + q, y + q, q, Math.PI, 1.5 * Math.PI); return s; };
+    const phone = new THREE.Group(), SW = 0.94, SH = 1.96; scene.add(phone);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(slab(0.98, 2, 0.15), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 8, curveSegments: 32 }), new THREE.MeshPhysicalMaterial({ color: "#26343f", metalness: 0.75, roughness: 0.34, clearcoat: 0.5 }));
+    body.position.z = -0.0825; phone.add(body);
+    const cs = document.createElement("canvas"); cs.width = 720; cs.height = 1500; const g = cs.getContext("2d"), tex = new THREE.CanvasTexture(cs); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const sg = new THREE.ShapeGeometry(slab(SW, SH, 0.13), 32), p = sg.attributes.position; for (let i = 0; i < p.count; i++) sg.attributes.uv.setXY(i, p.getX(i) / SW + 0.5, p.getY(i) / SH + 0.5);
+    const screen = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); screen.position.z = 0.0015; phone.add(screen);
+    const sc = document.createElement("canvas"); sc.width = sc.height = 256; const sq = sc.getContext("2d"), gr = sq.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(4,12,60,.62)"); gr.addColorStop(0.5, "rgba(4,12,60,.22)"); gr.addColorStop(1, "rgba(4,12,60,0)"); sq.fillStyle = gr; sq.fillRect(0, 0, 256, 256);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, toneMapped: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.03; scene.add(shadow);
+
+    function paintScreen(a) {                            // the app on the screen; a = how visible it is
+      g.globalAlpha = 1; g.fillStyle = PAPER; g.fillRect(0, 0, 720, 1500); g.globalAlpha = a; g.fillStyle = INK; g.font = "900 92px Inter, sans-serif"; g.fillText("Your app", 70, 270);
+      const row = (x, y, w, h, c, q) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); };
+      row(70, 350, 580, 380, ACCENT, 44); [0, 1, 2].forEach((i) => { row(70, 800 + i * 190, 130, 130, "#c3ced6", 32); row(235, 822 + i * 190, 330 - i * 50, 34, INK, 17); row(235, 880 + i * 190, 240, 26, "#93a3ae", 13); });
+      tex.needsUpdate = true;
+    }
+    function draw(film) {
+      const t = Math.max(0, Math.min(LONG, film - START)), up = out(seg(t, 0, 1.5)), go = smooth(seg(t, 1.55, LONG - 0.06));   // comes up turning, never stops, then we go into the screen
+      const side = wide ? 0.95 : 0, low = wide ? 0 : -0.3;
+      phone.position.set(mix(side, 0, go), 0, 0); phone.rotation.y = mix(mix(-2.7, -0.62, up) + 0.13 * t, 0, go);
+      shadow.position.x = phone.position.x;
+      const d = Math.exp(mix(Math.log(wide ? 5.4 : 7.4), Math.log(wide ? 0.62 : 0.8), go));
+      camera.position.set(0, mix(0.34 - low + (1 - up) * 3.4, 0, go), d); camera.lookAt(0, mix(-low + (1 - up) * 3.4, 0, go), 0);
+      paintScreen(1 - smooth(seg(t, 2.5, 3.2))); r.render(scene, camera);
+    }
+    window.addEventListener("hf-seek", (e) => draw(e.detail.time));
+    window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady["product"] = document.fonts.load("900 92px Inter").then(() => draw(START));
+  </script>
+</template>

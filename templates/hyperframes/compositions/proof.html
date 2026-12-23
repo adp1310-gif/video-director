@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #proof-bg { position: absolute; inset: 0; background: var(--paper); }
+    #proof-type { position: absolute; left: 9cqw; top: 50%; transform: translateY(-50%); }
+    #proof-line { font-size: min(9cqmin, 8cqw); }
+    #proof-number { font-size: min(32cqmin, 30cqw); font-variant-numeric: tabular-nums; margin-top: 1cqmin; }
+    #proof-bars { position: absolute; right: 9cqw; bottom: 17cqh; width: 33cqw; height: 62cqh; }
+    #proof-bars i { position: absolute; bottom: 0; width: 15%; border-radius: 1.2cqmin; background: #b9c6cf; transform-origin: 50% 100%; }
+    #proof-fill { position: absolute; inset: 0; background: var(--accent); }
+    @container (max-aspect-ratio: 1/1) { #proof-type { top: 25cqh; } #proof-bars { width: 82cqw; height: 40cqh; bottom: 14cqh; } }
+  </style>
+  <div id="root" class="stage" data-composition-id="proof" data-width="1920" data-height="1080" data-duration="2.3">
+    <div id="proof-bg"></div>
+    <div id="proof-type">
+      <div class="line" id="proof-line"><span class="w">Prove</span> <span class="w">it</span> <span class="w">once</span></div>
+      <div class="line" id="proof-number"><span class="w"><span id="proof-count">0</span>%</span></div>
+    </div>
+    <div id="proof-bars"><i style="left:0;height:22%"></i><i style="left:21.25%;height:35%"></i><i style="left:42.5%;height:48%"></i><i style="left:63.75%;height:67%"></i><i id="proof-last" style="left:85%;height:100%;background:none"></i></div>
+    <div id="proof-fill" data-layout-allow-overflow></div>
+  </div>
+  <script>
+    (function () {
+      const NUMBER = 42;                                 // your real number
+      const tl = gsap.timeline({ paused: true });
+      const stage = document.querySelector("#proof-bg").getBoundingClientRect(), b = document.querySelector("#proof-last").getBoundingClientRect(), fill = "#proof-fill", count = document.querySelector("#proof-count");
+      // a full-frame sheet of colour seen through a moving window: smoother than animating width and height, which snap to whole pixels
+      const q = stage.height * 0.011, L = b.left - stage.left, T = b.top - stage.top, R = stage.right - b.right, B = stage.bottom - b.bottom, win = (t, r, b, l, q) => `inset(${t}px ${r}px ${b}px ${l}px round ${q}px)`;
+      tl.fromTo("#proof-type .w", { yPercent: 118 }, { yPercent: 0, duration: 0.65, ease: "expo.out", stagger: 0.06 }, 0.02);
+      tl.fromTo("#proof-bars i:not(#proof-last)", { scaleY: 0 }, { scaleY: 1, duration: 0.75, ease: "expo.out", stagger: 0.07 }, 0.1);
+      tl.fromTo(fill, { clipPath: win(stage.height - B, R, B, L, q) }, { clipPath: win(T, R, B, L, q), duration: 0.85, ease: "expo.out" }, 0.38);
+      const n = { v: 0 }; tl.to(n, { v: NUMBER, duration: 1.05, ease: "power3.out", onUpdate: () => { count.textContent = Math.round(n.v); } }, 0.2);
+      // the last bar grows over everything and becomes the next scene
+      tl.to(fill, { clipPath: win(0, 0, 0, 0, 0), duration: 0.7, ease: "power4.inOut" }, 1.56);
+      window.__timelines["proof"] = tl;
+    })();
+  </script>
+</template>

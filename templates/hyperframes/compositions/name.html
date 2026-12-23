@@ -1,0 +1,23 @@
+<template>
+  <style>
+    #name-bg { position: absolute; inset: 0; background: var(--accent); }
+    #name-type { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); text-align: center; }
+    #name-big { font-size: min(27cqmin, 17cqw); }
+    #name-small { font-size: min(5cqmin, 5cqw); font-weight: 700; letter-spacing: -0.02em; margin-top: 2.5cqmin; }
+  </style>
+  <div id="root" class="stage" data-composition-id="name" data-width="1920" data-height="1080" data-duration="2.3">
+    <div id="name-bg"></div>
+    <div id="name-type">
+      <div class="line" id="name-big"><span class="w">Your</span> <span class="w">name</span></div>
+      <div class="line" id="name-small"><span class="w">yoursite.com</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#name-type .w", { yPercent: 118 }, { yPercent: 0, duration: 0.75, ease: "expo.out", stagger: 0.07 }, 0.02);
+      tl.fromTo("#name-type", { scale: 0.97 }, { scale: 1.02, duration: 2.3, ease: "none" }, 0);      // never quite still
+      window.__timelines["name"] = tl;
+    })();
+  </script>
+</template>

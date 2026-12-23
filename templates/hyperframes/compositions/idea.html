@@ -1,0 +1,29 @@
+<template>
+  <style>
+    #idea-bg { position: absolute; inset: 0; background: var(--paper); }
+    #idea-type { position: absolute; left: 9cqw; top: 50%; transform: translateY(-50%); font-size: min(21cqmin, 13cqw); }
+    #idea-dot { position: absolute; width: 5cqmin; height: 5cqmin; border-radius: 50%; background: var(--accent); }
+  </style>
+  <div id="root" class="stage" data-composition-id="idea" data-width="1920" data-height="1080" data-duration="2.6">
+    <div id="idea-bg"></div>
+    <div id="idea-type">
+      <div class="line"><span class="w">Say</span> <span class="w">one</span></div>
+      <div class="line"><span class="w">thing</span> <span class="w" id="idea-last">well</span></div>
+    </div>
+    <div id="idea-dot" data-layout-allow-overflow></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // The dot is the full stop of the sentence. It drops in first (something moves in the very first frame), then becomes the next scene.
+      const stage = document.querySelector("#idea-bg").getBoundingClientRect(), last = document.querySelector("#idea-last").getBoundingClientRect(), dot = document.querySelector("#idea-dot");
+      const d = dot.offsetWidth, x = last.right - stage.left + d * 0.35, y = last.top - stage.top + last.height * 0.845 - d, far = Math.hypot(stage.width, stage.height);
+      tl.fromTo(dot, { x, y: y - stage.height * 0.55 }, { y, duration: 0.42, ease: "power2.in" }, 0);
+      tl.to(dot, { y: y - stage.height * 0.09, duration: 0.17, ease: "power2.out" }, 0.42);
+      tl.to(dot, { y, duration: 0.17, ease: "power2.in" }, 0.59);
+      tl.fromTo("#idea-type .w", { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "expo.out", stagger: 0.07 }, 0.4);
+      tl.to(dot, { scale: (far * 2.1) / d, duration: 0.85, ease: "power3.in" }, 1.73);
+      window.__timelines["idea"] = tl;
+    })();
+  </script>
+</template>

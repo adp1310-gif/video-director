@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+    <style>
+      /* The film's look in one place. Sizes are in cqmin (1 % of the short side of the frame), so every shape of film works. */
+      :root { --paper: #e9eef1; --ink: #12202b; --accent: #1c4dff; --white: #ffffff; }
+      html, body { margin: 0; overflow: hidden; background: var(--paper); }
+      .stage { position: absolute; inset: 0; overflow: hidden; container-type: size; font-family: Inter, sans-serif; font-weight: 900; letter-spacing: -0.045em; line-height: 0.98; color: var(--ink); }
+      .line { overflow: hidden; padding: 0.06em 0.05em 0.14em 0; margin-bottom: -0.14em; }
+      .w { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <!-- Each scene is its own file. A scene ends on one flat colour and the next one starts on it, so there is no visible cut. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10.6" data-width="1920" data-height="1080">
+      <div id="idea" data-composition-id="idea" data-composition-src="compositions/idea.html" data-start="0" data-duration="2.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="product" data-composition-id="product" data-composition-src="compositions/product.html" data-start="2.6" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="proof" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="6" data-duration="2.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="name" data-composition-id="name" data-composition-src="compositions/name.html" data-start="8.3" data-duration="2.3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

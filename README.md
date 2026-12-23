@@ -10,7 +10,11 @@ knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, 
 |---|---|
 | ![Every picture is inside a bigger one](media/picture-in-picture.gif) | ![A character lets us into the clips](media/character.gif) |
 
-*Both come with the skill as starting points. Your clips go where the little drawings are.*
+*These come with the skill as starting points. Your clips go where the little drawings are.*
+
+![A line, a phone in real 3D, a number and a name](media/product.gif)
+
+*The third one: words, a product in real 3D and a chart, drawn with [HyperFrames](https://github.com/heygen-com/hyperframes) and Three.js.*
 
 ## How it goes
 
@@ -35,6 +39,9 @@ git clone https://github.com/adp1310-gif/video-director ~/.claude/skills/video-d
 You need [ffmpeg](https://ffmpeg.org) and [uv](https://docs.astral.sh/uv/). With uv, everything else is fetched when it's needed. Without
 it: Python 3.9+ and `pip install numpy pillow opencv-python-headless skia-python`.
 
+For 3D, app screens, charts and web pages it uses HyperFrames, which needs [Node.js](https://nodejs.org) 22 or newer. HyperFrames and the browser it
+draws with are downloaded the first time (a few hundred MB). Films made from your clips don't need it.
+
 Check your computer:
 
 ```bash
@@ -49,6 +56,7 @@ Optional: `yt-dlp` (references from links), [Whisper](https://github.com/openai/
 - "I have 12 clips from our meetup and no idea what to do with them"
 - "Here's my script for a launch video. Is it any good?"
 - "I have a mascot. Can it walk into my event footage?"
+- "Make a launch video for my app, here are some screenshots"
 
 Wide, vertical and square videos all work: just say where you'll post it.
 
@@ -62,12 +70,12 @@ money or credits; it tells you the price and asks before using them.
 | Path | What it is |
 |---|---|
 | `SKILL.md` | the workflow |
-| `references/` | the questions, story and script, planning, craft, recipes, voice and sound, AI shots, the tools |
+| `references/` | the questions, story and script, planning, craft, recipes, voice and sound, AI shots, the engines, the tools |
 | `scripts/director.py` | clips in, tracking, storyboards, rendering, checks |
 | `scripts/sound.py` | voices, tempo, free recorded effects, the mix |
 | `scripts/breakdown.py` | measures a reference video (from [Video Breakdown](https://github.com/adp1310-gif/video-breakdown)) |
 | `scripts/kit.py` | the drawing kit: easing, camera, type, footage, motion blur |
-| `templates/` | two films to start from |
+| `templates/` | three films to start from |
 
 ## Good to know
 
@@ -78,4 +86,4 @@ money or credits; it tells you the price and asks before using them.
 
 ## Licence
 
-MIT. The Kokoro voice model (Apache 2.0) and sounds from Openverse are downloaded separately and keep their own licences.
+MIT. HyperFrames (Apache 2.0), Three.js (MIT), GSAP (its own free licence), the Kokoro voice model (Apache 2.0) and sounds from Openverse are downloaded separately and keep their own licences.

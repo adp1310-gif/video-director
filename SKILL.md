@@ -1,6 +1,6 @@
 ---
 name: video-director
-description: Make a video with someone from idea to finished file, the way a good director would. Ask the right questions, study a reference video frame by frame if they have one, agree whether to follow it closely or tell their own story in its style, help with the script, voice, music and sound, then show a full plan with storyboard sheets and wait for a yes before rendering. Then build it in code with smooth motion, real footage, tracked screens, characters, typography and recorded sound effects. Use whenever someone wants to make or edit a motion graphics video, promo, launch film, event recap, reel, short, explainer, logo animation or intro, says "make a video like this", sends a reference plus some clips, has footage and no idea what to do with it, or asks for a video plan, storyboard or script, even if they never say "skill" or "motion graphics".
+description: Make a video with someone from idea to finished file, the way a good director would. Ask the right questions, study a reference video frame by frame if they have one, agree whether to follow it closely or tell their own story in its style, help with the script, voice, music and sound, then show a full plan with storyboard sheets and wait for a yes before rendering. Then build it in code with smooth motion, real footage, tracked screens, characters, typography, 3D, app screens, charts and recorded sound effects. Use whenever someone wants to make or edit a motion graphics video, promo, launch film, event recap, reel, short, explainer, logo animation or intro, says "make a video like this", sends a reference plus some clips, has footage and no idea what to do with it, or asks for a video plan, storyboard or script, even if they never say "skill" or "motion graphics".
 ---
 
 # Video director
@@ -70,11 +70,14 @@ Read `references/voice-and-sound.md`. Decide together: voice, words on screen, o
 
 ## 5. Plan it and show it
 
+Choose what draws the film. `references/engines.md` has the details: **the kit** (`film.py`) for real footage, tracking, characters and
+picture inside picture; **HyperFrames** (`index.html`) for words, app screens, charts, websites and real 3D. They can be combined.
+
 Write the plan. `references/plan.md` has the format and what a good plan looks like. (`new` on the same folder can still swap an
 untouched template for another one, or change its shape.)
 
 ```bash
-uv run <skill>/scripts/director.py new   my-film --template starter        # or picture-in-picture; --size 1080x1920 for reels and shorts
+uv run <skill>/scripts/director.py new   my-film --template starter        # or picture-in-picture, hyperframes; --size 1080x1920 for reels and shorts
 uv run <skill>/scripts/director.py scan  my-film ~/Videos/clips            # contact sheets of everything they have
 uv run <skill>/scripts/director.py plan  my-film                           # checks plan.json, writes PLAN.md
 uv run <skill>/scripts/director.py board my-film                           # storyboard sheets
@@ -103,7 +106,7 @@ video clips need their own yes with the price.
 
 ## 6. Build it
 
-Read `references/kit.md` (the tools) and `references/craft.md` (how it should feel). `references/recipes.md` explains the bigger
+Read `references/kit.md` (the tools), `references/engines.md` for a HyperFrames film, and `references/craft.md` (how it should feel). `references/recipes.md` explains the bigger
 effects: picture inside picture, characters in real footage, flying through a shape, a wall that becomes a logo. If shots
 need AI-made pictures or video, read `references/ai-shots.md` first, because that is where credits get wasted.
 
@@ -122,7 +125,7 @@ uv run <skill>/scripts/director.py check  my-film
 
 Then open the sheets yourself and go through the checklist at the end of `references/craft.md`. The measurements catch jumps,
 frozen or empty frames, length and loudness. They can't tell that a red hat in one clip landed on somebody's head in the next.
-Fix what you find; `--redo 8-10.5` draws only those seconds again.
+Fix what you find; in a `film.py` film, `--redo 8-10.5` draws only those seconds again.
 
 You can't hear. If the session has a listening tool, use it. If not, say that you checked levels and timing but nobody has
 listened yet.
