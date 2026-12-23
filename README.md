@@ -18,16 +18,25 @@ knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, 
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/builders.mp4"><img src="media/builders.webp" width="440" alt="The builders: A hundred years of builders in seven seconds, cut to the beat"></a><br><b>The builders</b><br>A hundred years of builders in seven seconds, cut to the beat. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/builders.mp4">Watch it all</a></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/ahc-logo.mp4"><img src="media/ahc-logo.webp" width="440" alt="One logo, thirty pictures: The logo never moves while everything around it changes"></a><br><b>One logo, thirty pictures</b><br>The logo never moves while everything around it changes. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/ahc-logo.mp4">Watch it all</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-launch.mp4"><img src="media/kivi-launch.webp" width="440" alt="You talk, Kivi types: A real 3D laptop, a glowing key, and app screens that fly"></a><br><b>You talk, Kivi types</b><br>A real 3D laptop, a glowing key, and app screens that fly. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-launch.mp4">Watch it all</a></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/breach-city-launch.mp4"><img src="media/breach-city-launch.webp" width="440" alt="Building is fun: A launch film out of words, app screens and logos"></a><br><b>Building is fun</b><br>A launch film out of words, app screens and logos. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/breach-city-launch.mp4">Watch it all</a></td>
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/leave-balance.mp4"><img src="media/leave-balance.webp" width="440" alt="Leave Balance: An intern changes one number and finds out where the CEO is"></a><br><b>Leave Balance</b><br>An intern changes one number and finds out where the CEO is. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/leave-balance.mp4">Watch it all</a></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-spoken-first.mp4"><img src="media/kivi-spoken-first.webp" width="440" alt="Lost ideas: Every big idea started as something you said out loud"></a><br><b>Lost ideas</b><br>Every big idea started as something you said out loud. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-spoken-first.mp4">Watch it all</a></td>
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/multi-agent-mode.mp4"><img src="media/multi-agent-mode.webp" width="440" alt="Multi-Agent Mode: Running fifteen coding agents, told with old footage"></a><br><b>Multi-Agent Mode</b><br>Running fifteen coding agents, told with old footage. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/multi-agent-mode.mp4">Watch it all</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-12-languages.mp4"><img src="media/kivi-12-languages.webp" width="440" alt="One bird, twelve languages: A new drawing style and a new hello every sixth of a second"></a><br><b>One bird, twelve languages</b><br>A new drawing style and a new hello every sixth of a second. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-12-languages.mp4">Watch it all</a> <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-reactions.mp4">Second version</a></td>
 </tr>
 </table>
 
 *Films by [@wtfaryann](https://x.com/wtfaryann), made by talking to Claude, and cut and animated in code. This skill is that way of working, packaged for
-everyone. They are shown without sound because most of the songs can't be shared here. Some of them cut very fast and flash.*
+everyone. They are shown without sound because most of the songs can't be shared here. Some of them cut very fast and flash. The Kivi films are fan-made, not from Kivi or
+Sarvam.*
 
 ## How it goes
 
@@ -98,8 +107,8 @@ money or credits; it tells you the price and asks before using them.
 
 ## Credits for the films
 
-San Francisco to Pune: photos by Intel Free Press and Barry Lewis (CC BY 2.0, via Wikimedia Commons), space images by NASA, stock clips from Pexels. Match cuts, The builders and
-Multi-Agent Mode use public domain and CC0 pictures and films, many from NASA and Wikimedia Commons. The drawings in Leave Balance and one photo in Building is fun were made with
+San Francisco to Pune: photos by Intel Free Press and Barry Lewis (CC BY 2.0, via Wikimedia Commons), space images by NASA, stock clips from Pexels. Lost ideas: clips from Pexels, archive pictures from NASA and Wikimedia Commons. Match cuts, The builders and
+Multi-Agent Mode use public domain and CC0 pictures and films, many from NASA and Wikimedia Commons. The drawings in Leave Balance and One bird, twelve languages and one photo in Building is fun were made with
 ChatGPT and animated in code. Names and logos belong to their owners. The films themselves are not part of the MIT licence.
 
 ## Licence
