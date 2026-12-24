@@ -66,6 +66,12 @@ to say across a table. Raw is good; sloppy isn't: every line still moves the sto
 | We're thrilled to announce a revolutionary platform for seamless collaboration | You know that file called final_final_3? We made sure it never happens again |
 | Participants will gain hands-on experience in application security | We give you an app. You break in. That's the whole day |
 
+**One whole, simple sentence per moment.** Not one word, not two clever halves. "Walked in with an idea, walked out with a team" sounds written; "Bring an idea and find the people to
+build it with" sounds said. The same goes for lists of three and for "not this, but that". People who aren't from your field have to get every line the first time.
+
+**Say it for everyone who'll see it.** Weekdays, session names, event words and inside terms only mean something to people who already come. Leave them out and tell the general truth; the name can
+wait for the last line.
+
 Give your verdict in a sentence, then what to keep, then your version next to theirs. Don't rewrite in silence.
 
 ## The kinds

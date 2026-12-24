@@ -28,6 +28,16 @@ uv run <skill>/scripts/sound.py voice my-film --engine local --voice af_heart   
 - Leave a breath before the line that matters. Never cut off the end of a word or a laugh.
 - Don't clone anyone's voice without that person's clear permission.
 
+**Matching the reference's narrator.** Measure before you choose: `uv run <skill>/scripts/voice.py measure theirs.wav candidate1.mp3 candidate2.mp3`. In "The room" the placeholder voice spoke at 117 Hz and
+the original at 222 Hz, so it could never have felt the same. Let three or four library voices read the *real* script (a short script costs little, say the price first) and take the one closest in pitch and
+melody range that also has the right character. Closest kind of voice, never a copy of that person.
+
+**Fitting a read to the cuts.** Write the pauses the picture needs into the text (`...`, or `[pause]` where the engine knows it) and get two takes. Then:
+
+- Cut only in real silences (`voice.py gaps read.mp3`). Word times from a transcript can be 0.3 s off; cuts made on them clipped "anyone" to "one", and turned a clipped "find" into a swear word.
+- Don't speed a phrase up by more than about 1.1×. If it doesn't fit, take it from the quicker read or have it read again.
+- Put all the cut phrases in one file with a second of silence between them, transcribe that, and compare it with the script word by word. Do it again on the finished mix.
+
 ## Music
 
 - Choose by tempo and feeling, not by title: name three words (energetic, dreamy, warm) and a tempo range.

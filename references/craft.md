@@ -42,8 +42,10 @@ glitches.
 
 - Two sizes, one or two typefaces, one accent colour. Big enough to read on a phone: at least 5 % of the frame height, 7–10 %
   for lines that matter.
-- It arrives by word or letter out of a mask (`rise`), or is typed live with a caret (`type`) when there's typing sound. Scaling
-  up from a blur looks cheap.
+- **Simplest first: the word is just there** (`pop`), on the voice, in one frame, in full colour, in the place where it will stay. A line that climbs up, fades in and
+  shuffles sideways for each new word looks odd very quickly, and more so in a whole film of it. If something should move, let the camera carry words and picture together.
+- Out of a mask (`rise`) for a title that stands alone. Typed (`type`) for the one word that matters, or when there's typing sound. Scaling up from a blur looks cheap.
+- At most one word per line slides, 15–40 px in 0.4 s: the one the voice leans on.
 - On screen for at least half a second plus a third of a second per word, after it has landed.
 - Don't put titles over footage that already tells the story. Try it without first.
 - Use the reference's typeface or a close free one (Google Fonts), as a file in the project. The default font gives you away.
@@ -58,6 +60,7 @@ glitches.
 - Something added to footage is tracked to a surface (`track`), sits on it with a contact shadow, and stays off faces.
 - Watch what lands on top of what. In picture inside picture, look at each pair: does something in one clip sit on somebody's head
   in the next?
+- Grain and softness go over the finished picture, lightly. Clean letters on old footage look pasted on; letters full of grain and wobble look broken. Clean scenes get none.
 - Small website pictures go soft when they fill the screen. Use them small, or ask for the originals.
 
 ## Characters
@@ -100,4 +103,8 @@ text moment and the last frame.
 - [ ] Arrivals sit on the beat (within about 40 ms).
 - [ ] Voice clear over the music, no line cut off, no effect that sticks out.
 - [ ] Size, length and loudness as planned.
+- [ ] The film look differs per scene, clean scenes have none, and nobody would notice it on the letters.
+- [ ] Text: nothing fades in grey, nothing climbs unless it was chosen, a line doesn't shift each time a word joins. Words and camera move on every frame.
+- [ ] Paper, tape, handwriting and light looked at at full size: nothing regular, nothing flat, nothing shining through, and tape really holds what it's stuck to.
+- [ ] Nothing on screen belongs to another kind of film (app screens in a story about people).
 - [ ] Next to the reference: does it look like the same family? `motion.py compare` has been repeated until nothing important is left.

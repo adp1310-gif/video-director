@@ -10,7 +10,11 @@ knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/picture-in-picture.mp4"><img src="media/picture-in-picture.webp" width="440" alt="Picture in picture: Every clip is playing on a screen inside the next one, and the last wall of clips becomes the logo"></a><br><b>Picture in picture</b><br>Every clip is playing on a screen inside the next one, and the last wall of clips becomes the logo. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/picture-in-picture.mp4">Watch it all</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/break-it.mp4"><img src="media/break-it.webp" width="440" alt="Now you can break it: A launch film followed effect by effect, with a new story in it"></a><br><b>Now you can break it</b><br>A launch film followed effect by effect, with a new story in it. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/break-it.mp4">Watch it all</a> · <a href="references/close-copy.md">How it was made</a></td>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/the-room.mp4"><img src="media/the-room.webp" width="440" alt="The room: From old footage and taped photos to one real room, and then out to the whole Earth in a single move"></a><br><b>The room</b><br>From old footage and taped photos to one real room, and then out to the whole Earth in a single move. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/the-room.mp4">Watch it all</a> · <a href="references/close-copy.md#how-the-words-move">What we learned</a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/grok-bots.mp4"><img src="media/grok-bots.webp" width="440" alt="The bots came too: Little mascots hop through real event footage, land on real tables and carry the camera from shot to shot"></a><br><b>The bots came too</b><br>Little mascots hop through real event footage, land on real tables and carry the camera from shot to shot. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/grok-bots.mp4">Watch it all</a></td>
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/san-francisco-to-pune.mp4"><img src="media/san-francisco-to-pune.webp" width="440" alt="San Francisco to Pune: A bridge, an old TV, the first web pages of famous companies, and then: right here"></a><br><b>San Francisco to Pune</b><br>A bridge, an old TV, the first web pages of famous companies, and then: right here. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/san-francisco-to-pune.mp4">Watch it all</a></td>
 </tr>
 <tr>
@@ -31,7 +35,6 @@ knowing how to edit. Bring a video you love, a folder of phone clips, a mascot, 
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-12-languages.mp4"><img src="media/kivi-12-languages.webp" width="440" alt="One bird, twelve languages: A new drawing style and a new hello every sixth of a second"></a><br><b>One bird, twelve languages</b><br>A new drawing style and a new hello every sixth of a second. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-12-languages.mp4">Watch it all</a> <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/kivi-reactions.mp4">Second version</a></td>
-<td width="50%" valign="top"><a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/break-it.mp4"><img src="media/break-it.webp" width="440" alt="Now you can break it: A launch film followed effect by effect, with a new story in it"></a><br><b>Now you can break it</b><br>A launch film followed effect by effect, with a new story in it. <a href="https://cdn.jsdelivr.net/gh/adp1310-gif/video-director@films/break-it.mp4">Watch it all</a> · <a href="references/close-copy.md">How it was made</a></td>
 </tr>
 </table>
 
@@ -98,7 +101,8 @@ money or credits; it tells you the price and asks before using them.
 | `scripts/fetch.py` | downloads a reference from a link, and gets yt-dlp and ffmpeg by itself if they're missing |
 | `scripts/motion.py` | follows every layer through every frame, draws its speed graph, and compares your film with the original |
 | `scripts/cuts.py` | both sides of every cut, and what carries the viewer across |
-| `scripts/match.py` | puts your film next to the one it follows, frame by frame, and finds pops and wrong rhythm |
+| `scripts/match.py` | puts your film next to the one it follows, frame by frame, and finds pops and wrong rhythm, and measures the surface: softness, blacks, whites, grain |
+| `scripts/voice.py` | finds the narrator closest to the reference's, and the silences where a read can be cut |
 | `scripts/kit.py` | the drawing kit: speed graphs, camera, type, footage, match cuts, transitions, motion blur |
 | `scripts/looks.py` | old TV, filmed screen, burnt film, whips |
 | `examples/break-it/` | the working code of the film "Now you can break it", to see how an effect is really done |
@@ -115,7 +119,7 @@ money or credits; it tells you the price and asks before using them.
 
 San Francisco to Pune: photos by Intel Free Press and Barry Lewis (CC BY 2.0, via Wikimedia Commons), space images by NASA, stock clips from Pexels. Lost ideas: clips from Pexels, archive pictures from NASA and Wikimedia Commons. Match cuts, The builders and
 Multi-Agent Mode use public domain and CC0 pictures and films, many from NASA and Wikimedia Commons. The drawings in Leave Balance and One bird, twelve languages and one photo in Building is fun were made with
-ChatGPT and animated in code. Now you can break it follows the Whop Invest launch film by [@hukamdesign](https://x.com/hukamdesign/status/2132800642720936284); its old pictures come from the public domain film On Guard! (1956), and its AI logos from LobeHub's icon set (MIT). Names and logos belong to their owners. The films themselves are not part of the MIT licence.
+ChatGPT and animated in code. The room follows the Mosaic film by [@kirtanlb](https://x.com/kirtanlb/status/2135360912718811587); its old footage is public domain, its stock clips are from Pexels and its picture of the Earth is by NASA. Now you can break it follows the Whop Invest launch film by [@hukamdesign](https://x.com/hukamdesign/status/2132800642720936284); its old pictures come from the public domain film On Guard! (1956), and its AI logos from LobeHub's icon set (MIT). Names and logos belong to their owners. The films themselves are not part of the MIT licence.
 
 ## Licence
 

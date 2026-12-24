@@ -8,6 +8,7 @@
   match.py sheet ref.mp4 ours.mp4 --out sheet.jpg --from 8.4 --to 9.2          every frame, theirs above ours (add --every 3 for longer stretches)
   match.py video ref.mp4 ours.mp4 --out side_by_side.mp4                       both playing together, theirs left, our sound
   match.py check ref.mp4 ours.mp4                                              movement scene by scene, jumps, frozen frames, sound in step
+  match.py look  ref.mp4 ours.mp4 --at 2.4,8.2,16,40 --out look.jpg            the surface: how soft, how dark, how grainy, and close-ups next to each other
 
 Times are seconds in the REFERENCE. If ours runs later or earlier, say so with --shift "0:0.92,5.24:1.24":
 from 0 s of theirs ours is 0.92 s later, from 5.24 s it is 1.24 s later. Scenes for check: --scenes 0,5.24,10.1,16"""
@@ -56,6 +57,44 @@ def video(a):
     print(f"{a.out}: theirs left, ours right." + (f" Lined up from {a.shift[-1][0]:g} s of theirs onward." if len(a.shift) > 1 else ""))
 
 
+def edge(g):
+    "how many pixels the clearest edges take from dark to light (10-90 %). Digital drawings: 1. Film: 3-8"
+    d = np.abs(np.diff(g, axis=1))[:, 12:-12]; W = []
+    for i in np.argsort(d.ravel())[-4000::8]:
+        y, x = divmod(int(i), d.shape[1]); s = g[y, x + 3:x + 23]; lo, hi = s.min(), s.max()
+        if hi - lo < 90: continue
+        u = ((s if s[0] < s[-1] else s[::-1]) - lo) / (hi - lo); a, b = np.nonzero(u > .1)[0], np.nonzero(u > .9)[0]
+        if b[0] >= a[0]: W.append(b[0] - a[0])
+    return float(np.median(W)) if len(W) > 20 else float("nan")
+
+
+def grain(g):
+    "noise in the flattest parts, where there is nothing else to see"
+    q = 24; H, W = (n // q * q for n in g.shape); d = (g[:-2, :-2] - 2 * g[1:-1, 1:-1] + g[2:, 2:])[:H - q, :W - q] / 2.45; h, w = (n // q for n in d.shape)
+    return float(np.percentile(d[:h * q, :w * q].reshape(h, q, w, q).std((1, 3)), 20))
+
+
+def look(a):
+    _, _, fps, dur = info(a.reference); C, warn = [], 0; print("  time     edge px         darkest       lightest      grain        (theirs / ours)")
+    for t in a.at or [dur * (k + .5) / 12 for k in range(12)]:
+        P = []
+        for p, s in ((a.reference, t), (a.ours, t + shift(a.shift, t))):
+            r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0, s):.3f}", "-i", p, "-frames:v", "1", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True).stdout
+            if len(r) != 1920 * 1080 * 3: break
+            P.append(np.frombuffer(r, np.uint8).reshape(1080, 1920, 3))
+        if len(P) < 2: continue
+        (e, b, w, n), (E, B, V, N) = [(edge(g), np.percentile(g, 1), np.percentile(g, 99), grain(g)) for g in (p.astype(np.float32).mean(2) for p in P)]
+        off = [m for m, bad in (("too sharp", E < e * .6), ("too soft", E > e * 1.7 + 1), ("blacks", abs(B - b) > 12), ("whites", abs(V - w) > 18), ("grain", abs(N - n) > 2 + n * .5)) if bad]; warn += bool(off)
+        print(f"{t:6.2f}   {e:4.1f} {E:4.1f}      {b:4.0f} {B:4.0f}     {w:4.0f} {V:4.0f}     {n:4.1f} {N:4.1f}" + ("   <- " + ", ".join(off) if off else "")); C.append((t, P))
+    if a.out and C:
+        S = Image.new("RGB", (1284, len(C) * 364), (120, 120, 120)); d = ImageDraw.Draw(S)
+        for j, (t, P) in enumerate(C):
+            for i, p in enumerate(P): S.paste(Image.fromarray(p[360:720, 640:1280]), (i * 644, j * 364))
+            d.text((4, j * 364 + 2), f"{t:.2f}", fill=(255, 225, 0), stroke_width=1, stroke_fill=(0, 0, 0))
+        S.save(a.out, quality=92); print(f"{a.out}: the middle of each picture at full size, theirs left, ours right.")
+    print(f"{warn} of {len(C)} moments differ." + (" Edges and grain go over the finished picture, lightly and scene by scene: finish(t) in film.py." if warn else ""))
+
+
 def sound(p):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "8000", "-f", "f32le", "-"], capture_output=True).stdout; return np.frombuffer(r, np.float32)
 
@@ -86,9 +125,10 @@ def check(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("sheet", sheet), ("video", video), ("check", check)):
+    for name, fn in (("sheet", sheet), ("video", video), ("check", check), ("look", look)):
         p = sp.add_parser(name); p.set_defaults(fn=fn); p.add_argument("reference"); p.add_argument("ours"); p.add_argument("--shift", type=shifts, default=[(0.0, 0.0)])
-        if name != "check": p.add_argument("--out", required=True)
+        if name != "check": p.add_argument("--out", required=name != "look")
+        if name == "look": p.add_argument("--at", type=lambda s: [float(v) for v in s.split(",")])
         if name == "sheet":
             p.add_argument("--from", dest="start", type=float, required=True); p.add_argument("--to", dest="end", type=float, required=True); p.add_argument("--every", type=int, default=1); p.add_argument("--cols", type=int, default=7); p.add_argument("--width", type=int, default=270)
         if name == "check": p.add_argument("--scenes", type=lambda s: [float(v) for v in s.split(",")]); p.add_argument("--same-sound", action="store_true", help="ours uses the reference's own music: check it is in step")

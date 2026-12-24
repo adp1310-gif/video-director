@@ -35,6 +35,7 @@ my-film/
 | `scripts/cuts.py out/draft.mp4 --plan my-film` | both sides of every join, and what carries the viewer across (a script of its own, see `editing.md`) |
 | `scripts/motion.py layers <video> --from 3 --to 4.6` | the speed graph of every layer in a moment, measured from the picture (see `breakdown.md`) |
 | `scripts/motion.py compare my-film/reference my-film` | ours next to the original: what differs, what isn't smooth, what to change. Repeat after each repair |
+| `scripts/words.py track <video> --from 3.5 --to 4.3 --word "the=x,y,w,h"` | how single words arrive: height, sideways and brightness, frame by frame, with the curve. `compare` puts theirs and ours next to each other |
 | `scripts/motion.py film my-film` | without a reference: every shot checked for stutter, shaking, stops and kinks |
 | `render my-film --draft` | small and quick, allowed before approval |
 | `render my-film` | the film; needs `"approved"` in plan.json |
@@ -76,13 +77,17 @@ from `doctor` first.
 | `Media("media/desk").draw(c, x, y, w, h, t, zoom=, focus=, r=)` | a clip, photo or logo filling a box. `t` is seconds into the clip |
 | `Media(...).spot(t)` | the tracked surface: centre x, centre y, width as fractions |
 | `font("Inter-Bold.ttf", 90)` `fit_size` `wrap` | type |
-| `text(c, "Hello", x, y, f, color, "center", enter=1.2, leave=3, t=t, style="rise", by="word")` | text that arrives and leaves. Styles: `rise`, `type` (`caret=False` hides the caret), `soft`, `none` |
+| `text(c, "Hello", x, y, f, color, "center", enter=1.2, leave=3, t=t, style="rise", by="word")` | text that arrives and leaves. Styles: `pop`, `rise`, `type` (`caret=False` hides the caret), `soft`, `none`. `at=[1.2, 1.4, 1.7]` gives each word its own second from the voice; `slides={"it": 30}` lets one popped word come from 30 px below |
 | `join(c, t, start, seconds, before, after, SIZE, "push")` | from one scene to the next in one move: `push`, `window`, `cover` |
 | `match(c, photo, circle, x, y, R, turn)` | match cut: the round thing in a photo lands exactly here |
 | `PullBack(shots, starts, SIZE)` | picture inside picture |
 
 `c` is a normal skia-python canvas, so anything Skia can do is available. An `overlay(c, t)` function is drawn on top without blur: a name in
 the corner, captions.
+
+**A film look over everything:** `def finish(t): return dict(soft=5, black=18, white=240, grain=6, colour=3, lines=.5, sway=.5)`. It runs last, over the whole picture, so words and
+footage belong to the same picture. Keep it light: nobody should notice it on the letters, and letters stay straight (`sway=0`) wherever text matters. `soft` is the number of pixels an edge takes at 1080p (1 = digital, 3–8 = film); measure the reference's with `match.py look`.
+`lines` are old scan lines in the dark parts. Return other values per scene, or `None` for a clean one. It costs about 0.4 s per frame. Without `finish` nothing changes.
 
 Put the settings (names, colours, times, clips) at the top and give each scene its own function. Let scenes overlap in time, so one
 can grow out of the other.

@@ -54,7 +54,7 @@ belong? Most layers need one effect. Many need none.
 | **Footage, photos** | slow push of 2–5 %, an honest crop, real colours, rounded corners only when it's a card | filters, borders, glow |
 | **Cards, screens** | soft shadow, 2–6° of tilt that comes back to flat, moving a little more than what's behind them | hard shadows, heavy bevels |
 | **Flat drawn shapes** | a shape that does something: draws itself (trim the line), grows from the point that caused it, turns into the next thing; parts offset by 2–4 frames | everything scaling up from the middle at the same time |
-| **Text** | a mask it rises out of, word by word on the voice, the one important word in the accent colour | glow, outlines, bouncing letters, blur-and-zoom |
+| **Text** | words that are simply there, one by one on the voice, while the camera moves; the one important word typed, sliding or in the accent colour | every line climbing up and fading in, glow, outlines, bouncing letters, blur-and-zoom |
 | **Logo, numbers** | exact, still, clean space; a number counts up and lands with `ease_out` | spinning, shine |
 | **Hero** | the sharpest, brightest, last to stop. Contact shadow if it stands on something | sharing the stage with two others |
 | **Whole picture** | motion blur from the camera (the kit does it), a little grain on flat colours if the look asks for it | vignettes, fake light leaks, glitches with no reason |

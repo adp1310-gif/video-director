@@ -1,5 +1,7 @@
 # Following a reference closely
 
+Contents: the order that worked · joins · effects with numbers · **how the words move** · **the surface** · **your subject, not theirs** · things that have to look real · sound · what not to take
+
 How "Now you can break it" was made: a 39 s launch film for a hackathon that follows a 37 s app launch film effect by effect, with its own words,
 pictures and screens. Its code is in `examples/break-it/`.
 
@@ -73,6 +75,94 @@ Times are at 25 frames a second. Where to read the code: `s1`–`s6.py`.
 - **A word opens (s6).** Its two halves move apart, five logos pop up in the gap from the middle outward, 0.045 s apart, each with a soft ring;
   then it closes and pushes the rest of the sentence out to the right.
 - **Nothing stands still.** A line that waits still grows about 1 % a second.
+
+## How the words move
+
+"The room" (55 s, a film for a community that follows a product film effect by effect) was nearly done when the person said: *"the text coming in from down to up looks odd, through the
+whole video it's like the odd one out."* Every line faded in, climbed from below and pushed the line aside for each new word. It looked normal to us. Measured, word by word:
+
+| | Original | Ours |
+|---|---|---|
+| A word arrives | complete, in one frame, at full brightness | faded in |
+| Up and down | the opening words don't move; one stressed word in a line slides 13–40 px | every word climbed |
+| Sideways | words and picture glide together, once, 0.7 s, fast then slower (`(1-u)³`) | the line was shoved again for each word |
+
+```bash
+uv run <skill>/scripts/words.py track ref.mp4  --from 3.5 --to 4.2 --word "the=30%,44%,11%,11%" --word "only=41%,44%,14%,12%" --out theirs
+uv run <skill>/scripts/words.py track ours.mp4 --from 3.5 --to 4.2 --word …                                                       --out ours
+uv run <skill>/scripts/words.py compare theirs.json ours.json --out graph.png
+```
+
+- **Lay the line out complete, then show its words one at a time in their final places.** Nothing has to move over.
+- **Let the camera do the moving.** Zoom the picture in a little so there's room at the sides, and shift picture and words by the same amount.
+- **Slide one word, not all.** 0.42 s, `(1-u)³`: fast at first, slowing evenly to a stop.
+- **Different scenes, different ways.** In this reference: old footage pops, white pages type one word, the later lines rise a fifth of the letter height. Measure one line of each kind.
+- **Nothing on top of an arriving word.** A white flash over the first word of a scene turns it grey. Put the flash behind it.
+- **Words and camera move on every frame,** also where the footage only changes 12 times a second. Stepped text was sent back as "low FPS", even though the reference does it a little.
+
+## The surface
+
+The first version had every cut on the right frame and looked digital. The next one had so much grain and wobble that it was worse: *"too much effect, and on the text it should not be that
+evident."* Right is what the original has, scene by scene:
+
+- **Measure it per scene, don't pick a number by eye:** `match.py look ref.mp4 ours.mp4 --at 2.4,8.2,16,40 --out look.jpg`. It names what is off and puts full-size
+  close-ups side by side. In this film old footage had edges 3–4 px wide, a darkest tone of about 14 and visible grain; white pages, graphics and the ending had nothing at all.
+- **It goes on last, over the finished picture, and lightly.** In `film.py`: `def finish(t): return dict(soft=3.5, black=14, white=240, grain=5, sway=0)`; other values per scene, and `None` where the
+  original is clean. Letters stay straight and easy to read.
+- **Don't leave one scene out.** The one shot without it is the one that looks "just thrown on".
+- **Real footage has stepped time.** Old clips, paper and hand-made parts often change only 10 or 12 times a second. That belongs to them, not to the words and not to the camera.
+- **A thumbnail hides all of this.** Contact sheets are for order and rhythm. Judge surface, paper and edges at full size.
+
+## Your subject, not theirs
+
+Copy what a scene *does*, not what it shows. The original of "The room" sells an app, so its middle is app screens. Ours is about a community. Its first version had invented app
+screens in the same places, and the answer was *"this is a community, this is not a SaaS platform"*. The second had food carts nobody had asked for, and they went as well.
+
+For each scene write one line first: **"This scene makes people feel … by …"**. Then find something from your own world that does the same job at the same time, with the same
+kind of movement:
+
+| Their scene | Its job | Ours |
+|---|---|---|
+| Rows of customer data | lots of them, all waiting | a wall of handwritten notes nobody ever acted on |
+| Their product on a clean page | see it, plainly | real photos from the events, stacking up on a white page |
+| Thousands of tiles seen from above | this is much bigger than you thought | those photos shrink into a city's lights, then a country, then the Earth |
+
+- **Real beats invented.** Ask for photos and clips of the actual thing. They carry a middle better than any clever stand-in, and nobody has to be drawn.
+- **Don't add a subject nobody mentioned.** A new object, place or food in the story is a new idea: ask first.
+- **Shorter is allowed.** The original runs 90 s. One plain line and a quick jump to the point made ours 55 s, and better.
+
+**One long pull-back is one speed curve.** From a photo to the Earth every layer follows the same zoom, and layers change over by zoom depth, not by time. Two layers with their own timing make it jerk.
+`match.py check` finds the single frames where something pops.
+
+## Things that have to look real
+
+Paper, tape, pens and photos fail in the same few ways:
+
+| Looks fake | Looks real |
+|---|---|
+| a regular zigzag as a torn edge | long soft drift, tiny fibres, two or three small nicks; no teeth |
+| flat colour, same shadow all round | cloudy tone, folds with a lit side and a dark side, light from a window falling across it |
+| everything sharp | one strip in focus, the rest softly out of it |
+| a handwriting font set in a straight line | every letter a little higher, bigger, more tilted than the last; the pen presses and lets go |
+| tape hanging beside the paper, moving when the photo changes | tape across the corners, half on the paper and half on the wall; paper and tape are one fixed thing, only the photo in it is swapped |
+| a word floating over a taped photo | the word stands behind the paper's edge and is uncovered as the picture backs away |
+| light that shines through objects in front | light that stops behind what stands in front of it |
+
+- **People:** don't draw them if it would look cheap.
+- **Faces:** strings, pins, light beams, ticks and circles stay off them. Check each photo at full size.
+- **Labels you invent** never go on real people.
+
+## Before you build version two
+
+When somebody is unhappy with the look, don't render again straight away. Write down what was wrong and why, draw the two or three weakest places new **next to the original**, and one
+finished frame for every new scene. Get the yes on those. Then animate, hero moment first.
+
+**"It looks odd, I can't say why" is a measurement waiting to happen.** Take that one element, track it in both films, draw the two graphs. The reason is usually on the first sheet.
+
+When you replace a drawing, check that the film really uses the new one: look at that second in the *film*, not at your test picture. Once the old one was still being called.
+
+**A fault never lives in one place.** For every note you get, list every other scene with the same material, movement or light, fix the shared code, and look at each of those scenes again.
+Then compare the new version with the last one frame by frame: only what was asked for may have changed.
 
 ## The sound
 

@@ -57,8 +57,13 @@ with their times, and the look in a few words. Name the font they use, and ask w
   defaults), filled with their material. **Read `references/close-copy.md` first**: it's how a real one was made, after a first try that copied only the order of the shots and was rejected. Their brand, footage, characters, words and song don't come along unless the person has the rights; say so in one line.
 - **Own story:** the craft carries over (type, colour logic, motion, rhythm, sound), and the story is new. Step 3.
 
+**Following closely doesn't mean the same objects.** Copy what each scene does, with things from their world: app screens in a film about a community feel wrong however well they
+are made. `references/close-copy.md` ("Your subject, not theirs") shows how to swap them.
+
 Either way the look has to be true to the reference: same kind of picture, same edges and shadows, same type, same way of
-moving. Close enough is what makes a copy feel cheap. Put your frame next to theirs and compare (`director.py compare`).
+moving. Close enough is what makes a copy feel cheap. Put your frame next to theirs and compare (`director.py compare`),
+and measure the surface with `scripts/match.py look`: edge softness, black, white, grain. If the reference looks like film, a light version lies over the finished picture, scene by scene (`finish(t)` in `film.py`).
+**Measure how its words arrive** with `scripts/words.py track` before you animate a single line: most good films do far less than you'd guess.
 
 ## 3. Find the story
 
@@ -76,6 +81,7 @@ Read `references/voice-and-sound.md`. Decide together: voice, words on screen, o
 
 - **Voice:** ask whether they have ElevenLabs, want to record it themselves, or want the free voice that runs on the
   computer. Match the voice to the kind of script (calm explainer, excited launch, dry joke).
+  Following a reference? Measure its narrator and choose the closest kind of voice: `scripts/voice.py measure` (pitch, melody, tone). Never a copy of the person.
 - **Music:** theirs, a licensed one, or the reference's song. A popular song can get a post muted or taken down. Say it
   once, plainly, then it's their decision.
 - **Effects:** real recordings, few, quiet, under the music.
@@ -132,7 +138,7 @@ need AI-made pictures or video, read `references/ai-shots.md` first, because tha
 Work in this order, so problems show up while they're cheap: rough sound → every shot placed on it, rough → **the hero moment finished completely** → everything
 else up to that level (camera, characters, type) → joins → layers and polish → final sound.
 
-**With a reference, don't guess the motion.** Use the curve, length and offset `motion.py` measured for each layer.
+**With a reference, don't guess the motion.** Use the curve, length and offset `motion.py` measured for each layer, and `words.py` for the text.
 
 Finish the hero moment first because a film that works on paper can still look cheap, and this shows it after one shot instead of thirty. Compare it with the reference
 at full size, and show it to the person: "this is the level the whole film will have". If it isn't there yet, fix the look now. Keep to the plan. If something in it doesn't work, say so and offer a fix; don't quietly

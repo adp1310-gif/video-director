@@ -4,6 +4,7 @@
     SIZE, FPS, DUR = (1920, 1080), 60, 12.0
     def scene(c, t): ...            # c = skia canvas in film pixels, t = seconds. Same t, same picture, always.
     def overlay(c, t): ...          # optional: a layer that is never motion-blurred (a small logo, captions)
+    def finish(t): return dict(soft=5, grain=6)     # optional: one film look over the finished picture, words included
 
 Because every frame is worked out from t alone, any frame can be drawn on its own: that is what makes boards,
 previews, two render workers and re-rendering only the changed seconds possible. So no counters, no state kept
@@ -295,10 +296,11 @@ def wrap(s, f, width):
     return out
 
 
-def text(c, s, x, y, f, color="#ffffff", align="center", a=1.0, enter=None, leave=None, t=0.0, style="rise", by="word", step=None, dur=.55, width=None, leading=1.12, accents=None, caret=True):
+def text(c, s, x, y, f, color="#ffffff", align="center", a=1.0, enter=None, leave=None, t=0.0, style="rise", by="word", step=None, dur=.55, width=None, leading=1.12, accents=None, caret=True, at=None, slides=None):
     """Text that arrives and leaves properly. y = baseline of the first line. enter/leave = seconds on the film clock.
-    style: rise (out of a mask) | type (live typing with a caret) | soft (small lift, fade, blur) | none
-    by: word | letter. accents = {"word": "#ff5500"}"""
+    style: pop (each word is there in one frame, in its final place) | rise (out of a mask) | type (live typing with a caret) | soft (small lift, fade, blur) | none
+    by: word | letter. accents = {"word": "#ff5500"}. at = [seconds] one time for each word, from the voice.
+    slides = {"word": 30}: with pop, this one word comes from 30 px below (-30: above) in .42 s. Keep it to the word the voice leans on."""
     lines, lh, i = wrap(s, f, width) if width else s.split("\n"), f.getSize() * leading, 0
     letters = by == "letter"; step = step if step is not None else (.028 if letters else .07) if style != "type" else .045
     for ln, line in enumerate(lines):
@@ -308,17 +310,18 @@ def text(c, s, x, y, f, color="#ffffff", align="center", a=1.0, enter=None, leav
         for part in parts:
             ox = px + f.measureText(done); done += part; word = part.strip(); n = i; i += 1
             col = (accents or {}).get(word.strip(".,!?"), color)
-            if style == "type":
-                if enter is not None and t < enter + n * step: continue
+            t0 = at[min(n, len(at) - 1)] if at else enter + n * step if enter is not None else None
+            if style in ("type", "pop"):
+                if t0 is not None and t < t0 - 1e-4: continue
                 q, p = 1, 1
-            else: p = 1 if enter is None or style == "none" else ease_out(seg(t, enter + n * step, enter + n * step + dur), 4); q = 1
+            else: p = 1 if t0 is None or style == "none" else ease_out(seg(t, t0, t0 + dur), 4); q = 1
             if leave is not None: q = 1 - ease_in(seg(t, leave + n * step * .4, leave + n * step * .4 + dur * .6), 2)
             if p <= 0 or q <= 0 or not word: continue
             if style == "rise":
                 c.save(); c.clipRect(rect(ox - f.getSize() * .1, by_y - f.getSize() * 1.02, f.measureText(part) + f.getSize() * .2, f.getSize() * 1.34), True)
                 c.drawString(part, ox, by_y + (1 - p) * f.getSize() * 1.3 - (1 - q) * f.getSize() * 1.3, f, paint(col, a)); c.restore()
             elif style == "soft": c.drawString(part, ox, by_y + (1 - p) * f.getSize() * .22, f, paint(col, a * min(p, q), blur=(1 - min(p, q)) * f.getSize() * .08))
-            else: c.drawString(part, ox, by_y, f, paint(col, a * q))
+            else: c.drawString(part, ox, by_y + ((slides or {}).get(word.strip(".,!?"), 0) * (1 - ease_out(seg(t, t0, t0 + .42), 3)) if style == "pop" and t0 is not None else 0), f, paint(col, a * q))
     if style == "type" and caret and enter is not None and enter <= t < (leave if leave is not None else 1e9):
         k = min(i, int((t - enter) / step) + 1); typing = k < i
         for ln, line in enumerate(lines):
@@ -388,6 +391,49 @@ def travel(film, t, h):
     _once(film, S, t + h, s); d = np.abs(S.toarray()[..., :3].astype(np.int16) - a).max(2); return float(np.percentile(d, 97))
 
 
+_FILM = """uniform shader a; uniform shader b; uniform shader n; uniform float2 size; uniform float lift; uniform float top; uniform float lines; uniform float grain; uniform float colour; uniform float sway; uniform float k; uniform float halo; uniform float u;
+half4 main(float2 p) {
+  float w = (n.eval(float2(40.5, mod(p.y / u * 0.5 + k * 97.0, 1080.0))).g - 0.5) * sway * 9.0 * u; float2 q = float2(clamp(p.x + w, 0.5, size.x - 0.5), p.y);
+  float m = clamp((length((p - size * 0.5) / (size * 0.5)) - 0.72) / 0.55, 0.0, 1.0); float3 s = a.eval(q).rgb, f = b.eval(q).rgb;
+  float3 o = mix(s + (s - f) * halo, f, m); float L = dot(o, float3(0.3333)); float3 t = n.eval(p / u).rgb - 0.5;
+  o += t.r * grain / 58.0; o += float3(t.g, t.b, -t.g - t.b) * colour / 51.0 * (0.45 + 0.9 * L); float dark = clamp(1.0 - L * 1.25, 0.0, 1.0); float y = p.y / u;
+  float row = mod(floor(y), 4.0) < 2.0 ? 1.0 : 0.0; float v = 0.62 + 0.38 * sin(y / 57.0 + k * 1.7 + p.x / u / 900.0) * sin(y / 23.0 + k * 2.9); o = o * (1.0 - lines * row * v * dark);
+  return half4(half3(clamp(o, 0.0, 1.0) * (top - lift) / 255.0 + lift / 255.0), 1.0); }"""
+
+
+@functools.lru_cache(maxsize=1)
+def _film_shader():
+    e = skia.RuntimeEffect.MakeForShader(_FILM); e = e[0] if isinstance(e, tuple) else e
+    if e is None: raise RuntimeError("this skia-python is too old for finish(): pip install -U skia-python")
+    return e
+
+
+@functools.lru_cache(maxsize=8)
+def _film_noise(k):
+    "fine grain in one channel, slow blotches of colour in the other two"
+    g = np.random.default_rng(500 + k); lin = skia.SamplingOptions(skia.FilterMode.kLinear)
+    def up(q, blur=0):
+        i = skia.Image.fromarray(np.dstack([q, q, q, np.full_like(q, 255)]).copy()); S = skia.Surface(1920, 1080)
+        S.getCanvas().drawImageRect(i, skia.Rect.MakeWH(1920, 1080), lin, skia.Paint(ImageFilter=skia.ImageFilters.Blur(blur, blur, skia.TileMode.kMirror)) if blur else None); return S.toarray()[..., 0]
+    f = up(g.normal(128, 60, (1080, 1920)).clip(0, 255).astype(np.uint8), .75); c = [up(g.uniform(0, 255, (135, 240)).astype(np.uint8), 3) for _ in range(2)]
+    return skia.Image.fromarray(np.dstack([f, c[0], c[1], np.full_like(f, 255)]).copy(), skia.kRGBA_8888_ColorType)
+
+
+def film_look(S, t, soft=5.0, black=14, white=240, grain=5.0, colour=3.0, lines=0.0, sway=.4, halo=.2, fps=24):
+    """Old film over everything that is already on the surface, words included. That's the point: grain under sharp words is what looks digital.
+    soft = how many pixels an edge takes at 1080p (measure it: match.py look). black, white = the darkest and lightest tone, 0-255.
+    lines = uneven scan lines in the dark parts, sway = rows that wander a little. The grain changes `fps` times a second."""
+    w, h = S.width(), S.height(); u = h / 1080; k = int(t * fps + 1e-6) % 8; i = S.makeImageSnapshot(); lin = skia.SamplingOptions(skia.FilterMode.kLinear); s = max(0, soft - 1) / 2.7 * u; C = skia.TileMode.kClamp
+    def soft_copy(r):
+        T = skia.Surface(w // 2, h // 2); T.getCanvas().drawImageRect(i, skia.Rect.MakeWH(w // 2, h // 2), lin, skia.Paint(ImageFilter=skia.ImageFilters.Blur(r / 2, r / 2, C))); return T.makeImageSnapshot()
+    a = i
+    if s > .3: T = skia.Surface(w, h); T.getCanvas().drawImage(i, 0, 0, lin, skia.Paint(ImageFilter=skia.ImageFilters.Blur(s, s, C))); a = T.makeImageSnapshot()
+    b = soft_copy(s * 1.6 + 1.6 * u); R = skia.TileMode.kRepeat
+    v = np.array([w, h, black, white, lines, grain, colour, sway, k, halo, u], np.float32); kids = [a.makeShader(C, C, lin), b.makeShader(C, C, lin, skia.Matrix.Scale(w / (w // 2), h / (h // 2))), _film_noise(k).makeShader(R, R, lin)]
+    box_ = skia.VectorRuntimeEffectChildPtr([skia.RuntimeEffectChildPtr(q) for q in kids])        # keep the name: skia only borrows the list
+    S.getCanvas().drawPaint(skia.Paint(Shader=_film_shader().makeShader(skia.Data.MakeWithCopy(v.tobytes()), skia.SpanRuntimeEffectChildPtr(box_))))
+
+
 def frame(film, t, scale=1.0, blur=True):
     "one finished frame as a skia image. Motion blur = many exposures while a 200-degree shutter is open"
     h = .55 / film.FPS; n = 1
@@ -401,4 +447,6 @@ def frame(film, t, scale=1.0, blur=True):
     _open[0] = 0.0; c = S.getCanvas()
     if n > 1: c.drawImage(skia.Image.fromarray(((acc + n // 2) // n).astype(np.uint8)), 0, 0)
     if hasattr(film, "overlay"): c.save(); c.scale(scale, scale); film.overlay(c, t); c.restore()
+    look = film.finish(t) if hasattr(film, "finish") else None
+    if look: film_look(S, t, **look)
     return S.makeImageSnapshot()
